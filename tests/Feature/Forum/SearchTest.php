@@ -65,6 +65,21 @@ describe('search interface', function () {
         expect(substr_count(strip_tags($response->getContent()), 'Waterhole search term'))->toBe(1);
     });
 
+    test('search matches wildcard characters literally', function () {
+        configureSearchEngine(LikeSearchEngine::class);
+
+        $channel = Channel::factory()->public()->create();
+
+        Post::factory()->for($channel)->create(['title' => 'Discount of 100% today']);
+        Post::factory()->for($channel)->create(['title' => 'Bought 1000 apples']);
+
+        $this
+            ->get('/search?q=' . urlencode('100%'))
+            ->assertOk()
+            ->assertSeeText('today')
+            ->assertDontSeeText('apples');
+    });
+
     test('search sorts results by latest or top', function () {
         configureSearchEngine(LikeSearchEngine::class);
 

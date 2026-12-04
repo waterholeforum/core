@@ -11,21 +11,18 @@ class LikeSearchEngine extends DatabaseSearchEngine
 {
     protected function matching(string $q, array $in): Builder
     {
-        // LIKE is case-sensitive on PostgreSQL, unlike MySQL and SQLite.
-        $like = $this->isPgsql() ? 'ilike' : 'like';
-
-        return Post::where(function (Builder $query) use ($q, $in, $like) {
+        return Post::where(function (Builder $query) use ($q, $in) {
             if (in_array('title', $in)) {
-                $query->orWhere('posts.title', $like, "%$q%");
+                $query->orWhere(fn($query) => $this->whereContains($query, 'posts.title', $q));
             }
             if (in_array('body', $in)) {
-                $query->orWhere('posts.body', $like, "%$q%");
+                $query->orWhere(fn($query) => $this->whereContains($query, 'posts.body', $q));
             }
             if (in_array('comments', $in)) {
-                $query->orWhereHas('comments', fn($query) => $query->where(
+                $query->orWhereHas('comments', fn(Builder $query) => $this->whereContains(
+                    $query,
                     'comments.body',
-                    $like,
-                    "%$q%",
+                    $q,
                 ));
             }
         });
@@ -38,7 +35,7 @@ class LikeSearchEngine extends DatabaseSearchEngine
             $query->selectSub(
                 Comment::select('body')
                     ->whereColumn('comments.post_id', 'posts.id')
-                    ->where('comments.body', $this->isPgsql() ? 'ilike' : 'like', "%$q%")
+                    ->where(fn(Builder $query) => $this->whereContains($query, 'comments.body', $q))
                     ->oldest('comments.id')
                     ->limit(1),
                 'comment_body',
@@ -46,5 +43,23 @@ class LikeSearchEngine extends DatabaseSearchEngine
         }
 
         return $query->toBase();
+    }
+
+    /**
+     * Match rows where the column contains the search query literally.
+     */
+    private function whereContains(Builder $query, string $column, string $q): Builder
+    {
+        // LIKE is case-sensitive on PostgreSQL, unlike MySQL and SQLite.
+        $operator = $this->isPgsql() ? 'ilike' : 'like';
+
+        // Escape wildcards so they match literally. SQLite has no default
+        // escape character, so specify one that is portable.
+        $pattern = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $q) . '%';
+
+        return $query->whereRaw(
+            $query->getGrammar()->wrap($column) . " $operator ? escape '!'",
+            [$pattern],
+        );
     }
 }
