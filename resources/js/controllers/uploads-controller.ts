@@ -87,12 +87,13 @@ export default class extends Controller<HTMLElement> {
         }
 
         // Reuse up to two existing newlines and leave the cursor in the next paragraph.
+        const reused = after.match(/^\n{0,2}/)![0];
+        const rest = after.slice(reused.length);
+        const block = placeholder + '\n\n';
+        const inserted = separator + block;
         this.editor
-            .range([
-                selectionStart,
-                selectionEnd + after.match(/^\n{0,2}/)![0].length,
-            ])
-            .insert(separator + placeholder + '\n\n');
+            .range([selectionStart, selectionEnd + reused.length])
+            .insert(inserted);
 
         const body = new FormData();
         body.append('file', file);
@@ -106,18 +107,28 @@ export default class extends Controller<HTMLElement> {
             replacement = `${prefix}[${file.name}](${data.url})`;
         } catch (e) {}
 
-        const start = this.inputTarget.value.indexOf(placeholder);
-        if (start === -1) return;
+        const value = this.inputTarget.value;
+        const index = value.indexOf(placeholder);
+        if (index === -1) return;
 
-        const delta = replacement.length - placeholder.length;
+        // If the upload failed, remove the placeholder and the newlines after it.
+        // If the text after it is also unchanged, undo the insertion exactly,
+        // including the separator before it. Otherwise keep the separator so
+        // that anything inserted after it (like another upload) isn't joined
+        // onto the previous paragraph.
+        const remove = !replacement && value.startsWith(block, index);
+        const exact =
+            remove && value.slice(index - separator.length) === inserted + rest;
+        const start = exact ? index - separator.length : index;
+        const end = index + (remove ? block : placeholder).length;
+        const text = exact ? reused : remove ? '' : replacement;
+
+        const delta = text.length - (end - start);
         const range = this.editor.range().map((position: number) => {
             if (position <= start) return position;
-            if (position >= start + placeholder.length) return position + delta;
-            return start + replacement.length;
+            if (position >= end) return position + delta;
+            return start + text.length;
         });
-        this.editor
-            .range([start, start + placeholder.length])
-            .insert(replacement)
-            .range(range);
+        this.editor.range([start, end]).insert(text).range(range);
     }
 }
