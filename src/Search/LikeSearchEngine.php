@@ -2,93 +2,49 @@
 
 namespace Waterhole\Search;
 
-use Waterhole\Models\Channel;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Waterhole\Models\Comment;
 use Waterhole\Models\Post;
 
-use function Waterhole\remove_formatting;
-
-class LikeSearchEngine implements EngineInterface
+class LikeSearchEngine extends DatabaseSearchEngine
 {
-    public function search(
-        string $q,
-        int $limit,
-        int $offset = 0,
-        ?string $sort = null,
-        array $channelIds = [],
-        array $in = ['title', 'body', 'comments'],
-    ): Results {
+    protected function matching(string $q, array $in): Builder
+    {
         // LIKE is case-sensitive on PostgreSQL, unlike MySQL and SQLite.
-        $like = (new Post())->getConnection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
-        $matchingComments = fn($query) => $query->where('comments.body', $like, "%$q%");
+        $like = $this->isPgsql() ? 'ilike' : 'like';
 
-        $query = Post::query()->where(function ($query) use ($in, $q, $like, $matchingComments) {
-            if (in_array('title', $in, true)) {
+        return Post::where(function (Builder $query) use ($q, $in, $like) {
+            if (in_array('title', $in)) {
                 $query->orWhere('posts.title', $like, "%$q%");
             }
-            if (in_array('body', $in, true)) {
+            if (in_array('body', $in)) {
                 $query->orWhere('posts.body', $like, "%$q%");
             }
-            if (in_array('comments', $in, true)) {
-                $query->orWhereHas('comments', $matchingComments);
+            if (in_array('comments', $in)) {
+                $query->orWhereHas('comments', fn($query) => $query->where(
+                    'comments.body',
+                    $like,
+                    "%$q%",
+                ));
             }
         });
+    }
 
-        $channels = Channel::query()
-            ->select('id')
-            ->selectSub(
-                $query
-                    ->clone()
-                    ->selectRaw('count(*)')
-                    ->whereColumn('posts.channel_id', 'channels.id'),
-                'hits',
-            )
-            ->get();
-
-        if ($channelIds) {
-            $query->whereIn('channel_id', $channelIds);
-            $total = $channels->find($channelIds)->sum('hits');
-        } else {
-            $total = $channels->sum('hits');
-        }
-
-        $query
-            ->orderByDesc($sort === 'top' ? 'posts.score' : 'posts.created_at')
-            ->orderByDesc('posts.id')
-            ->select(['posts.id as post_id', 'posts.title', 'posts.body as post_body']);
-
-        if (in_array('comments', $in, true)) {
+    protected function rows(Builder $query, string $q, array $in): QueryBuilder
+    {
+        // Show the first matching comment as the excerpt.
+        if (in_array('comments', $in)) {
             $query->selectSub(
                 Comment::select('body')
                     ->whereColumn('comments.post_id', 'posts.id')
-                    ->where($matchingComments)
+                    ->where('comments.body', $this->isPgsql() ? 'ilike' : 'like', "%$q%")
                     ->oldest('comments.id')
                     ->limit(1),
                 'comment_body',
             );
-        } else {
-            $query->selectRaw('null as comment_body');
         }
 
-        $rows = $query->take($limit)->skip($offset)->get();
-
-        $highlighter = new Highlighter($q);
-
-        $hits = $rows->map(
-            fn($row) => new Hit(
-                $row->post_id,
-                $highlighter->highlight($row->title ?? ''),
-                $highlighter->highlight($highlighter->truncate(remove_formatting(
-                    $row->comment_body ?? $row->post_body ?? '',
-                ))),
-            ),
-        )->all();
-
-        return new Results(
-            hits: $hits,
-            total: $total,
-            exhaustiveTotal: true,
-            channelHits: $channels->pluck('hits', 'id')->toArray(),
-        );
+        return $query->toBase();
     }
 }
