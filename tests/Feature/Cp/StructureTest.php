@@ -147,6 +147,56 @@ describe('cp channels', function () {
         $this->assertDatabaseHas('channels', ['name' => 'CP Channel', 'slug' => 'cp-channel']);
     });
 
+    test('cannot grant permissions to groups that cannot view the parent', function () {
+        $parent = Page::factory()->create();
+        $parent->savePermissions(['group:2' => ['view' => true]]);
+
+        $request = fn(array $permissions) => $this
+            ->actingAs(cpStructureAdmin())
+            ->post(
+                route('waterhole.cp.structure.channels.store', [
+                    'parent_id' => $parent->structure->id,
+                ]),
+                [
+                    'name' => 'Child Channel',
+                    'slug' => 'child-channel',
+                    'icon' => ['type' => null],
+                    'ignore' => 0,
+                    'answerable' => 0,
+                    'show_similar_posts' => 0,
+                    'require_approval_posts' => 0,
+                    'require_approval_comments' => 0,
+                    'permissions' => $permissions,
+                ],
+            );
+
+        $request(['group:1' => ['view' => 1], 'group:2' => ['view' => 1]])
+            ->assertSessionHasErrors('permissions.group:1.view');
+
+        $request(['group:1' => ['view' => 0], 'group:2' => ['view' => 1]])
+            ->assertSessionHasNoErrors();
+
+        $channel = Channel::where('slug', 'child-channel')->firstOrFail();
+
+        expect($channel->structure->parent_id)->toBe($parent->structure->id);
+        expect($channel->isPublic())->toBeFalse();
+    });
+
+    test('disable and explain permissions blocked by the parent', function () {
+        $parent = Page::factory()->create(['name' => 'Members Area']);
+        $parent->savePermissions(['group:2' => ['view' => true]]);
+        $channel = Channel::factory()->create();
+        $channel->structure->update(['parent_id' => $parent->structure->id]);
+
+        $this
+            ->actingAs(cpStructureAdmin())
+            ->get(route('waterhole.cp.structure.channels.edit', $channel))
+            ->assertOk()
+            ->assertSeeInOrder(['Hidden by', 'Members Area'])
+            ->assertSee('for="permission-1-view"', false)
+            ->assertDontSee('for="permission-2-view"', false);
+    });
+
     test('update channel', function () {
         $channel = Channel::factory()->public()->create(['name' => 'Old', 'slug' => 'old']);
 

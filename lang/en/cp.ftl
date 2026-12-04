@@ -162,6 +162,7 @@ group-permissions-title = Permissions
 group-global-permissions-title = Global Permissions
 group-structure-permissions-title = Structure Permissions
 group-structure-permission-ancestor-required-message = Grant view permission on every ancestor first.
+permission-parent-required-message = Hidden by { $parent }
 group-permission-suspend-users-label = Allow suspending users
 
 delete-group-confirm-message = Are you sure you want to delete this group?

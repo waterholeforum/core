@@ -132,6 +132,15 @@ export default class extends Controller<HTMLElement> {
                         }
                     });
             });
+
+        // Explain why a checkbox is disabled when it depends on another
+        // permission (e.g. viewing a parent) that isn't granted.
+        this.element
+            .querySelectorAll<HTMLElement>('[data-shown-unless-checked]')
+            .forEach((hint) => {
+                const ref = this.input(hint.dataset.shownUnlessChecked!);
+                hint.toggleAttribute('disabled', !ref || ref.checked);
+            });
     }
 
     private input(name: string) {

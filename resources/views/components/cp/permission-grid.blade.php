@@ -28,8 +28,12 @@
                         @if (($group->isGuest() && $ability !== 'view') || ($group->isMember() && $ability === 'moderate'))
                             <td></td>
                         @else
+                            @php($blocked = $ability === 'view' && $blockedByParent($group))
                             <td class="choice-cell">
-                                <label class="choice">
+                                <label
+                                    class="choice"
+                                    id="permission-{{ $group->getKey() }}-{{ $ability }}"
+                                >
                                     <input
                                         type="hidden"
                                         name="permissions[{{ $group->getMorphClass() }}:{{ $group->getKey() }}][{{ $ability }}]"
@@ -39,7 +43,8 @@
                                         type="checkbox"
                                         name="permissions[{{ $group->getMorphClass() }}:{{ $group->getKey() }}][{{ $ability }}]"
                                         value="1"
-                                        @checked(old("permissions.{$group->getMorphClass()}:{$group->getKey()}.$ability", $scope ? Waterhole::permissions()->can($group, $ability, $scope) : in_array($ability, $defaults)))
+                                        @checked(! $blocked && old("permissions.{$group->getMorphClass()}:{$group->getKey()}.$ability", $scope ? Waterhole::permissions()->can($group, $ability, $scope) : in_array($ability, $defaults)))
+                                        @disabled($blocked)
                                         data-implied-by="
                                             @if ($group->isMember()) permissions[group:1][{{ $ability }}] @endif
                                             @if ($group->isCustom()) permissions[group:2][{{ $ability }}] @endif
@@ -48,6 +53,14 @@
                                             @if ($ability !== 'view') permissions[group:{{ $group->getKey() }}][view] @endif
                                         "
                                     />
+
+                                    @if ($blocked)
+                                        <ui-tooltip
+                                            for="permission-{{ $group->getKey() }}-{{ $ability }}"
+                                        >
+                                            {{ __('waterhole::cp.permission-parent-required-message', ['parent' => $parent->content?->name]) }}
+                                        </ui-tooltip>
+                                    @endif
                                 </label>
                             </td>
                         @endif

@@ -56,7 +56,10 @@
                                 @endphp
 
                                 <td class="choice-cell">
-                                    <label class="choice">
+                                    <label
+                                        class="choice"
+                                        id="permission-{{ $node->getKey() }}-{{ $ability }}"
+                                    >
                                         <input
                                             type="hidden"
                                             name="permissions[{{ $key }}][{{ $ability }}]"
@@ -70,6 +73,16 @@
                                             @checked(old("permissions.$key.$ability", $allows($permissionGroup, $ability, $scope)))
                                             @if ($dependencyKey) data-depends-on="permissions[{{ $dependencyKey }}][view]" @endif
                                         />
+
+                                        @if ($ability === 'view' && $node->parent_id)
+                                            <ui-tooltip
+                                                for="permission-{{ $node->getKey() }}-{{ $ability }}"
+                                                data-shown-unless-checked="permissions[{{ $dependencyKey }}][view]"
+                                                disabled
+                                            >
+                                                {{ __('waterhole::cp.permission-parent-required-message', ['parent' => $structure->firstWhere('id', $node->parent_id)?->content?->name]) }}
+                                            </ui-tooltip>
+                                        @endif
                                     </label>
                                 </td>
                             @else
