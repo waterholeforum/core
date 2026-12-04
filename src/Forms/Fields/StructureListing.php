@@ -31,7 +31,7 @@ class StructureListing extends Field
                                 type="checkbox"
                                 name="is_listed"
                                 value="1"
-                                @checked(old('is_listed', $model->structure?->is_listed ?? false))
+                                @checked(old('is_listed', $model->structure?->is_listed ?? true))
                             >
                             <span class="stack gap-xxs">
                                 <span>{{ __('waterhole::cp.structure-listed-label') }}</span>
