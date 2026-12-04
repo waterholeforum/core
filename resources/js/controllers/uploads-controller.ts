@@ -76,7 +76,9 @@ export default class extends Controller<HTMLElement> {
             file.type.startsWith('image/') && file.type !== 'image/svg+xml'
                 ? '!'
                 : '';
-        const placeholder = `${prefix}[Uploading ${file.name}]()`;
+        // Unique so same-named files (even from restored drafts) don't swap places.
+        const id = Math.random().toString(36).slice(2, 10);
+        const placeholder = `${prefix}[Uploading ${file.name}](#${id})`;
         const [selectionStart, selectionEnd] = this.editor.range();
         const before = this.inputTarget.value.slice(0, selectionStart);
         const after = this.inputTarget.value.slice(selectionEnd);

@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix full-text search excerpts changing between page loads when comments are equally relevant
 - Fix `%` and `_` acting as wildcards in search when full-text search is unavailable
 - Fix failed uploads leaving extra blank lines in the composer
+- Fix uploads with the same file name sometimes swapping places in the composer
 - Fix following and ignoring channels on PostgreSQL
 - Fix number formatting error on PHP 8.5 ([#114](https://github.com/waterholeforum/core/pull/114) by @efast1568)
 - Fix new post notification emails showing the post body as escaped HTML
