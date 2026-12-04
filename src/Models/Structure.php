@@ -106,6 +106,14 @@ class Structure extends Model
         );
     }
 
+    /**
+     * Get the nodes from the root down to this node.
+     */
+    public function breadcrumbs(): Collection
+    {
+        return $this->ancestorsAndSelf()->withoutGlobalScopes()->with('content')->orderBy('depth')->get();
+    }
+
     public static function flattenTree(Collection $tree): Collection
     {
         $nodes = collect();

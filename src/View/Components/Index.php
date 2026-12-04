@@ -6,9 +6,7 @@ namespace Waterhole\View\Components;
 
 use Illuminate\Support\Collection;
 use Illuminate\View\Component;
-use Waterhole\Models\Channel;
 use Waterhole\Models\Model;
-use Waterhole\Models\Page;
 use Waterhole\Models\Structure;
 
 class Index extends Component
@@ -21,19 +19,7 @@ class Index extends Component
     ) {
         $this->content = $this->activeNode?->content;
 
-        $this->breadcrumbs = $this->activeNode
-            ? $this->activeNode
-                ->ancestorsAndSelf()
-                ->withoutGlobalScopes()
-                ->whereIn('content_type', [
-                    (new Channel())->getMorphClass(),
-                    (new Page())->getMorphClass(),
-                ])
-                ->with('content')
-                ->get()
-                ->reverse()
-                ->values()
-            : collect();
+        $this->breadcrumbs = $this->activeNode?->breadcrumbs() ?? collect();
     }
 
     public function render()
