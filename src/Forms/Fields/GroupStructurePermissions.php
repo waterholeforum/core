@@ -22,7 +22,7 @@ class GroupStructurePermissions extends Field
     public Group $permissionGroup;
 
     public function __construct(
-        public ?Group $model,
+        public Group $model,
     ) {
         $this->structure = Structure::flattenTree(
             Structure::withoutGlobalScopes()
@@ -37,8 +37,8 @@ class GroupStructurePermissions extends Field
         );
 
         $this->inheritedGroup = match (true) {
-            $this->model?->isMember() => Group::guest(),
-            $this->model?->isCustom() => Group::member(),
+            $this->model->isMember() => Group::guest(),
+            $this->model->isCustom() => Group::member(),
             default => null,
         };
 
@@ -50,9 +50,9 @@ class GroupStructurePermissions extends Field
             method_exists($node->content, 'abilities') ? $node->content->abilities() : []
         ))->unique();
 
-        if ($this->model?->isGuest()) {
+        if ($this->model->isGuest()) {
             $this->abilities = $this->abilities->filter(fn($ability) => $ability === 'view');
-        } elseif ($this->model?->isMember()) {
+        } elseif ($this->model->isMember()) {
             $this->abilities = $this->abilities->reject(fn($ability) => $ability === 'moderate');
         }
     }
