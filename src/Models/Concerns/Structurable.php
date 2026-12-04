@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Waterhole\Models\Concerns;
 
 use Illuminate\Database\Eloquent\Relations\MorphOne;
-use LogicException;
 use Waterhole\Models\Model;
 use Waterhole\Models\Structure;
 
@@ -34,9 +33,7 @@ trait Structurable
         });
 
         static::deleting(function (Model $model) {
-            if ($model->structure?->children()->withoutGlobalScopes()->exists()) {
-                throw new LogicException('Cannot delete a structure node with children.');
-            }
+            $model->structure?->promoteChildren();
         });
 
         static::deleted(function (Model $model) {

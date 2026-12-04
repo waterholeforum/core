@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Waterhole\Actions;
 
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Waterhole\Models\Model;
 
 class DeleteStructure extends Delete
@@ -18,17 +17,6 @@ class DeleteStructure extends Delete
         return $node->children()->withoutGlobalScopes()->exists()
             ? $message . ' ' . __('waterhole::cp.delete-structure-children-promoted-message')
             : $message;
-    }
-
-    public function run(Collection $models)
-    {
-        $models->each(function (Model $model) {
-            DB::transaction(function () use ($model) {
-                $node = $model->structure()->firstOrFail();
-                $node->promoteChildren();
-                $model->delete();
-            });
-        });
     }
 
     protected function resource(Model $model): string

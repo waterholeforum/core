@@ -75,7 +75,6 @@ class DeleteChannel extends Action
                     $channel->posts()->update(['channel_id' => $data['channel_id']]);
                 }
 
-                $channel->structure()->firstOrFail()->promoteChildren();
                 $channel->delete();
             });
         });
