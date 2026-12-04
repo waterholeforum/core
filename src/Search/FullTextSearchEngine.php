@@ -149,9 +149,9 @@ class FullTextSearchEngine implements EngineInterface
 
                 try {
                     $body = $highlighter->highlight($highlighter->truncate(remove_formatting(
-                        ($row->pscore ?? 1) >= ($row->cscore ?? 0)
-                            ? $row->post_body
-                            : $row->comment_body,
+                        ($row->cscore ?? 0) > ($row->pscore ?? 0)
+                            ? $row->comment_body
+                            : $row->post_body,
                     )));
                 } catch (Exception) {
                     $body = '';
