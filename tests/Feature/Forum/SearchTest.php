@@ -173,6 +173,31 @@ describe('search engines', function () {
         $this->get('/search?q=waterhole')->assertOk()->assertDontSeeText('Visible post');
     })->with([LikeSearchEngine::class, FullTextSearchEngine::class]);
 
+    test('full-text search ranks posts by relevance on PostgreSQL', function () {
+        if (DB::connection()->getDriverName() !== 'pgsql') {
+            $this->markTestSkipped('Requires PostgreSQL.');
+        }
+
+        configureSearchEngine(FullTextSearchEngine::class);
+
+        $channel = Channel::factory()->public()->create();
+
+        Post::factory()->for($channel)->create([
+            'title' => 'Alpha waterhole',
+            'body' => 'Waterhole',
+        ]);
+        Post::factory()->for($channel)->create([
+            'title' => null,
+            'body' => 'Bravo waterhole and another waterhole',
+        ]);
+        Post::factory()->for($channel)->create(['title' => 'Charlie', 'body' => 'One waterhole']);
+
+        $this
+            ->get('/search?q=waterhole')
+            ->assertOk()
+            ->assertSeeTextInOrder(['Alpha', 'Bravo', 'Charlie']);
+    });
+
     test('full-text search route returns matches when supported', function () {
         if (!in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb', 'pgsql'])) {
             $this->markTestSkipped('Full-text search requires MySQL/MariaDB/PostgreSQL.');

@@ -66,9 +66,7 @@ class FullTextSearchEngine extends DatabaseSearchEngine
                     . " ORDER BY $sql DESC) as r",
                     [$q],
                 )
-                // Posts without comments have a NULL score from the left join,
-                // which would otherwise sort first on PostgreSQL.
-                ->selectRaw("COALESCE($sql, 0) as cscore", [$q]);
+                ->selectRaw("$sql as cscore", [$q]);
         } else {
             $query->selectRaw('0 as cscore')->selectRaw('1 as r');
         }
@@ -121,6 +119,8 @@ class FullTextSearchEngine extends DatabaseSearchEngine
             default => 'english',
         };
 
-        return "ts_rank(to_tsvector('$dictionary', $column), plainto_tsquery('$dictionary', ?))";
+        // Untitled posts and the left join's missing comments score NULL,
+        // which would otherwise sort first on PostgreSQL.
+        return "COALESCE(ts_rank(to_tsvector('$dictionary', $column), plainto_tsquery('$dictionary', ?)), 0)";
     }
 }
