@@ -58,12 +58,12 @@ class FullTextSearchEngine extends DatabaseSearchEngine
         // outer query can keep only the most relevant one.
         if (in_array('comments', $in)) {
             $sql = $this->scoreSql($grammar->wrap('comments.body'));
+            $postId = $grammar->wrap('posts.id');
+            $commentId = $grammar->wrap('comments.id');
             $query
                 ->addSelect('comments.body as comment_body')
                 ->selectRaw(
-                    'ROW_NUMBER() OVER (PARTITION BY '
-                    . $grammar->wrap('posts.id')
-                    . " ORDER BY $sql DESC) as r",
+                    "ROW_NUMBER() OVER (PARTITION BY $postId ORDER BY $sql DESC, $commentId) as r",
                     [$q],
                 )
                 ->selectRaw("$sql as cscore", [$q]);
