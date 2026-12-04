@@ -69,11 +69,21 @@ class Permissions extends Field
     public function saved(FormRequest $request): void
     {
         $this->model->savePermissions($request->validated('permissions'));
+
+        // Remove descendants' permissions that this node now cancels out.
+        if ($this->isStructurable()) {
+            Structure::pruneHiddenPermissions();
+        }
+    }
+
+    private function isStructurable(): bool
+    {
+        return $this->model && in_array(Structurable::class, class_uses_recursive($this->model), true);
     }
 
     private function resolveParent(): ?Structure
     {
-        if (!$this->model || !in_array(Structurable::class, class_uses_recursive($this->model), true)) {
+        if (!$this->isStructurable()) {
             return null;
         }
 

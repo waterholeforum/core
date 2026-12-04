@@ -74,6 +74,61 @@ describe('structure hierarchy', function () {
         expect($channel->structure->fresh()->parent_id)->toBe($page->structure->id);
     });
 
+    test('moves never grant access to more users', function () {
+        $page = Page::factory()->create(['name' => 'Staff Area']);
+        $channel = Channel::factory()->public()->create(['name' => 'Announcements']);
+        $move = fn(?int $parentId) => $this
+            ->actingAs(cpStructureAdmin())
+            ->post(route('waterhole.cp.structure'), [
+                'order' => json_encode([
+                    ['id' => $page->structure->id, 'parent_id' => null, 'position' => 0],
+                    [
+                        'id' => $channel->structure->id,
+                        'parent_id' => $parentId,
+                        'position' => $parentId ? 0 : 1,
+                    ],
+                ]),
+            ])
+            ->assertRedirect(route('waterhole.cp.structure'));
+
+        // Moving beneath a restricted parent removes permissions it cancels out.
+        $move($page->structure->id);
+
+        expect($channel->structure->fresh()->parent_id)->toBe($page->structure->id);
+        expect($channel->structure->permissions()->exists())->toBeFalse();
+        expect($channel->permissions()->exists())->toBeFalse();
+
+        // Moving out keeps the restriction.
+        $move(null);
+
+        expect($channel->structure->fresh()->parent_id)->toBeNull();
+        expect($channel->fresh()->isPublic())->toBeFalse();
+    });
+
+    test('restricting a parent removes permissions it cancels out on descendants', function () {
+        $page = Page::factory()->public()->create(['name' => 'Area']);
+        $channel = Channel::factory()->public()->create();
+        $channel->structure->update(['parent_id' => $page->structure->id]);
+
+        $this
+            ->actingAs(cpStructureAdmin())
+            ->patch(route('waterhole.cp.structure.pages.update', $page), [
+                'name' => 'Area',
+                'slug' => $page->slug,
+                'icon' => ['type' => null],
+                'body' => 'Body',
+                'permissions' => ['group:1' => ['view' => 0], 'group:2' => ['view' => 1]],
+            ])
+            ->assertSessionHasNoErrors();
+
+        expect($channel->structure->permissions()->pluck('recipient_id')->all())->toBe([2]);
+
+        // Opening the parent up again does not expose the channel to guests.
+        $page->savePermissions(['group:1' => ['view' => true]]);
+
+        expect($channel->fresh()->isPublic())->toBeFalse();
+    });
+
     test('preserve sibling order when promoting children', function () {
         $page = Page::factory()->public()->create();
         $firstChild = Page::factory()->public()->create();

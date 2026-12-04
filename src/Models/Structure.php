@@ -14,6 +14,7 @@ use LogicException;
 use Staudenmeir\LaravelAdjacencyList\Eloquent\HasRecursiveRelationships;
 use Waterhole\Models\Concerns\HasPermissions;
 use Waterhole\Permissions\PermissionRepository;
+use Waterhole\Waterhole;
 
 /**
  * @property int $id
@@ -149,6 +150,35 @@ class Structure extends Model
                 ]);
             });
         });
+    }
+
+    /**
+     * Delete permissions that have no effect because their recipient cannot
+     * view the parent of the node they apply to.
+     */
+    public static function pruneHiddenPermissions(): void
+    {
+        $nodes = static::withoutGlobalScopes()
+            ->whereNotNull('parent_id')
+            ->with(['parent' => fn($query) => $query->withoutGlobalScopes(), 'content'])
+            ->get();
+
+        foreach ($nodes as $node) {
+            $permissions = $node->permissions()->with('recipient')->get();
+
+            if ($node->content && method_exists($node->content, 'permissions')) {
+                $permissions = $permissions->concat(
+                    $node->content->permissions()->with('recipient')->get(),
+                );
+            }
+
+            $permissions
+                ->filter(fn(Permission $permission) => (
+                    $permission->recipient
+                    && !Waterhole::permissions()->can($permission->recipient, 'view', $node->parent)
+                ))
+                ->each->delete();
+        }
     }
 
     private function validateParent(): void

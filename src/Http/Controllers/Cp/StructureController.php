@@ -49,6 +49,9 @@ class StructureController extends Controller
                         'position' => $move['position'],
                     ]);
             }
+
+            // Remove permissions that the new parent cancels out.
+            Structure::pruneHiddenPermissions();
         });
 
         return redirect()->route('waterhole.cp.structure');
