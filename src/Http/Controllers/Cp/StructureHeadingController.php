@@ -20,9 +20,8 @@ class StructureHeadingController extends Controller
 {
     use CreatesStructureChildren;
 
-    public function create(Request $request)
+    public function create()
     {
-        $this->structureParent($request);
 
         return view('waterhole::cp.structure.heading');
     }

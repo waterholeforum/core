@@ -21,9 +21,8 @@ class StructureLinkController extends Controller
 {
     use CreatesStructureChildren;
 
-    public function create(Request $request)
+    public function create()
     {
-        $this->structureParent($request);
         $form = $this->form(new StructureLink());
 
         return view('waterhole::cp.structure.link', compact('form'));

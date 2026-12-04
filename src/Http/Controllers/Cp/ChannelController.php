@@ -21,9 +21,8 @@ class ChannelController extends Controller
 {
     use CreatesStructureChildren;
 
-    public function create(Request $request)
+    public function create()
     {
-        $this->structureParent($request);
         $form = $this->form(new Channel());
 
         return view('waterhole::cp.structure.channel', compact('form'));

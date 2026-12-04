@@ -21,9 +21,8 @@ class PageController extends Controller
 {
     use CreatesStructureChildren;
 
-    public function create(Request $request)
+    public function create()
     {
-        $this->structureParent($request);
         $form = $this->form(new Page());
 
         return view('waterhole::cp.structure.page', compact('form'));
