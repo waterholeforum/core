@@ -3,6 +3,7 @@
 namespace Waterhole\Search;
 
 use Waterhole\Models\Channel;
+use Waterhole\Models\Comment;
 use Waterhole\Models\Post;
 
 use function Waterhole\remove_formatting;
@@ -17,12 +18,11 @@ class LikeSearchEngine implements EngineInterface
         array $channelIds = [],
         array $in = ['title', 'body', 'comments'],
     ): Results {
-        $includeComments = in_array('comments', $in, true);
-
         // LIKE is case-sensitive on PostgreSQL, unlike MySQL and SQLite.
         $like = (new Post())->getConnection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+        $matchingComments = fn($query) => $query->where('comments.body', $like, "%$q%");
 
-        $query = Post::query()->where(function ($query) use ($in, $q, $like) {
+        $query = Post::query()->where(function ($query) use ($in, $q, $like, $matchingComments) {
             if (in_array('title', $in, true)) {
                 $query->orWhere('posts.title', $like, "%$q%");
             }
@@ -30,23 +30,16 @@ class LikeSearchEngine implements EngineInterface
                 $query->orWhere('posts.body', $like, "%$q%");
             }
             if (in_array('comments', $in, true)) {
-                $query->orWhere('comments.body', $like, "%$q%");
+                $query->orWhereHas('comments', $matchingComments);
             }
         });
-
-        if ($includeComments) {
-            $query->leftJoin('comments', 'comments.post_id', '=', 'posts.id');
-        }
-
-        $grammar = $query->getGrammar();
-        $postIdColumn = $grammar->wrap('posts.id');
 
         $channels = Channel::query()
             ->select('id')
             ->selectSub(
                 $query
                     ->clone()
-                    ->selectRaw("count(distinct $postIdColumn)")
+                    ->selectRaw('count(*)')
                     ->whereColumn('posts.channel_id', 'channels.id'),
                 'hits',
             )
@@ -59,25 +52,24 @@ class LikeSearchEngine implements EngineInterface
             $total = $channels->sum('hits');
         }
 
-        $sortColumn = $sort === 'top' ? 'posts.score' : 'posts.created_at';
+        $query
+            ->orderByDesc($sort === 'top' ? 'posts.score' : 'posts.created_at')
+            ->select(['posts.id as post_id', 'posts.title', 'posts.body as post_body']);
 
-        $rows = $query
-            ->orderByDesc($sortColumn)
-            ->distinct()
-            ->select([
-                'posts.id as post_id',
-                'posts.title',
-                'posts.body as post_body',
-                $sortColumn,
-            ]);
-
-        if ($includeComments) {
-            $rows->addSelect('comments.body as comment_body');
+        if (in_array('comments', $in, true)) {
+            $query->selectSub(
+                Comment::select('body')
+                    ->whereColumn('comments.post_id', 'posts.id')
+                    ->where($matchingComments)
+                    ->oldest('comments.id')
+                    ->limit(1),
+                'comment_body',
+            );
         } else {
-            $rows->selectRaw('null as comment_body');
+            $query->selectRaw('null as comment_body');
         }
 
-        $rows = $rows->take($limit)->skip($offset)->get();
+        $rows = $query->take($limit)->skip($offset)->get();
 
         $highlighter = new Highlighter($q);
 
@@ -86,9 +78,7 @@ class LikeSearchEngine implements EngineInterface
                 $row->post_id,
                 $highlighter->highlight($row->title ?? ''),
                 $highlighter->highlight($highlighter->truncate(remove_formatting(
-                    $row->comment_body && in_array('comments', $in, true)
-                        ? $row->comment_body
-                        : $row->post_body ?? '',
+                    $row->comment_body ?? $row->post_body ?? '',
                 ))),
             ),
         )->all();

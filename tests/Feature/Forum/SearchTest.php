@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 use Waterhole\Database\Seeders\GroupsSeeder;
 use Waterhole\Extend;
 use Waterhole\Models\Channel;
+use Waterhole\Models\Comment;
 use Waterhole\Models\Post;
 use Waterhole\Providers\RouteServiceProvider;
 use Waterhole\Providers\SearchServiceProvider;
@@ -43,6 +44,25 @@ describe('search interface', function () {
             ->assertOk()
             ->assertSeeText('Waterhole search term')
             ->assertDontSeeText('Other post');
+    });
+
+    test('search lists each post once with its matching comment', function () {
+        configureSearchEngine(LikeSearchEngine::class);
+
+        $post = Post::factory()->for(Channel::factory()->public())->create([
+            'title' => 'Waterhole search term',
+        ]);
+
+        Comment::factory()->for($post)->create(['body' => 'Unrelated reply']);
+        Comment::factory()->for($post)->create(['body' => 'Reply about waterhole']);
+
+        $response = $this
+            ->get('/search?q=waterhole')
+            ->assertOk()
+            ->assertSeeText('Reply about')
+            ->assertDontSeeText('Unrelated reply');
+
+        expect(substr_count(strip_tags($response->getContent()), 'Waterhole search term'))->toBe(1);
     });
 
     test('search sorts results by latest or top', function () {
