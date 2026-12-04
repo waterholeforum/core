@@ -12,6 +12,8 @@ use Waterhole\Models\Group;
 use Waterhole\Models\Post;
 use Waterhole\Models\User;
 
+use function Waterhole\like_sql;
+
 /**
  * Controller to look up users by name.
  *
@@ -56,18 +58,12 @@ class UserLookupController extends Controller
             $users = User::select(['users.id', 'name', 'avatar']);
 
             if ($searchUsers) {
-                $operator = (new User())->getConnection()->getDriverName() === 'pgsql'
-                    ? 'ilike'
-                    : 'like';
+                // Rank exact matches first.
+                [$sql, $bindings] = like_sql($users, 'name', $searchUsers);
 
                 $users
-                    ->whereLike('name', "$searchUsers%")
-                    ->orderByRaw(
-                        "CASE WHEN name $operator ? THEN 1 ELSE 0 END DESC",
-                        [
-                            $searchUsers,
-                        ],
-                    )
+                    ->whereRaw(...like_sql($users, 'name', $searchUsers, suffix: '%'))
+                    ->orderByRaw("$sql desc", $bindings)
                     ->orderBy('name')
                     ->limit(static::LIMIT);
             }
@@ -162,13 +158,12 @@ class UserLookupController extends Controller
         $groups = Group::query()->where('is_public', true);
 
         if ($groupSearch) {
-            $operator = (new Group())->getConnection()->getDriverName() === 'pgsql'
-                ? 'ilike'
-                : 'like';
+            // Rank exact matches first.
+            [$sql, $bindings] = like_sql($groups, 'name', $groupSearch);
 
-            $groups->whereLike('name', "$groupSearch%")->orderByRaw(
-                "CASE WHEN name $operator ? THEN 1 ELSE 0 END DESC",
-                [$groupSearch],
+            $groups->whereRaw(...like_sql($groups, 'name', $groupSearch, suffix: '%'))->orderByRaw(
+                "$sql desc",
+                $bindings,
             );
         }
 

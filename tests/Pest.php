@@ -2,8 +2,12 @@
 
 declare(strict_types=1);
 
+use Illuminate\Routing\RouteCollection;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 use Tobyz\JsonApiServer\JsonApi;
+use Waterhole\Providers\RouteServiceProvider;
+use Waterhole\Providers\SearchServiceProvider;
 
 function jsonApi($method, $uri, array $data = [], array $headers = [])
 {
@@ -20,6 +24,16 @@ function extend(callable $callback): void
     app()->extend($class, function ($instance) use ($callback) {
         return $callback($instance) ?: $instance;
     });
+}
+
+function configureSearchEngine(?string $engine): void
+{
+    config()->set('waterhole.system.search_engine', $engine);
+
+    app()->register(SearchServiceProvider::class, true);
+
+    Route::setRoutes(new RouteCollection());
+    app()->register(RouteServiceProvider::class, true);
 }
 
 pest()->extend(TestCase::class)->in('Feature');

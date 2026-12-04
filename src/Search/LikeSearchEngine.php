@@ -4,99 +4,50 @@ declare(strict_types=1);
 
 namespace Waterhole\Search;
 
-use Waterhole\Models\Channel;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
+use Waterhole\Models\Comment;
 use Waterhole\Models\Post;
 
-use function Waterhole\remove_formatting;
+use function Waterhole\like_sql;
 
-class LikeSearchEngine implements EngineInterface
+class LikeSearchEngine extends DatabaseSearchEngine
 {
-    public function search(
-        string $q,
-        int $limit,
-        int $offset = 0,
-        ?string $sort = null,
-        array $channelIds = [],
-        array $in = ['title', 'body', 'comments'],
-    ): Results {
-        $includeComments = in_array('comments', $in, true);
-
-        $query = Post::query()->where(function ($query) use ($in, $q) {
-            if (in_array('title', $in, true)) {
-                $query->orWhereLike('posts.title', "%$q%");
+    protected function matching(string $q, array $in): Builder
+    {
+        return Post::where(function (Builder $query) use ($q, $in) {
+            if (in_array('title', $in)) {
+                $query->orWhereRaw(...like_sql($query, 'posts.title', $q, '%', '%'));
             }
-            if (in_array('body', $in, true)) {
-                $query->orWhereLike('posts.body', "%$q%");
+            if (in_array('body', $in)) {
+                $query->orWhereRaw(...like_sql($query, 'posts.body', $q, '%', '%'));
             }
-            if (in_array('comments', $in, true)) {
-                $query->orWhereLike('comments.body', "%$q%");
+            if (in_array('comments', $in)) {
+                $query->orWhereHas('comments', fn(Builder $query) => $query->whereRaw(...like_sql(
+                    $query,
+                    'comments.body',
+                    $q,
+                    '%',
+                    '%',
+                )));
             }
         });
+    }
 
-        if ($includeComments) {
-            $query->leftJoin('comments', 'comments.post_id', '=', 'posts.id');
+    protected function rows(Builder $query, string $q, array $in): QueryBuilder
+    {
+        // Show the first matching comment as the excerpt.
+        if (in_array('comments', $in)) {
+            $query->selectSub(
+                Comment::select('body')
+                    ->whereColumn('comments.post_id', 'posts.id')
+                    ->whereRaw(...like_sql($query, 'comments.body', $q, '%', '%'))
+                    ->oldest('comments.id')
+                    ->limit(1),
+                'comment_body',
+            );
         }
 
-        $grammar = $query->getGrammar();
-        $postIdColumn = $grammar->wrap('posts.id');
-
-        $channels = Channel::query()
-            ->select('id')
-            ->selectSub(
-                $query
-                    ->clone()
-                    ->selectRaw("count(distinct $postIdColumn)")
-                    ->whereColumn('posts.channel_id', 'channels.id'),
-                'hits',
-            )
-            ->get();
-
-        if ($channelIds) {
-            $query->whereIn('channel_id', $channelIds);
-            $total = $channels->find($channelIds)->sum('hits');
-        } else {
-            $total = $channels->sum('hits');
-        }
-
-        $sortColumn = $sort === 'top' ? 'posts.score' : 'posts.created_at';
-
-        $rows = $query
-            ->orderByDesc($sortColumn)
-            ->distinct()
-            ->select([
-                'posts.id as post_id',
-                'posts.title',
-                'posts.body as post_body',
-                $sortColumn,
-            ]);
-
-        if ($includeComments) {
-            $rows->addSelect('comments.body as comment_body');
-        } else {
-            $rows->selectRaw('null as comment_body');
-        }
-
-        $rows = $rows->take($limit)->skip($offset)->get();
-
-        $highlighter = new Highlighter($q);
-
-        $hits = $rows->map(
-            fn($row) => new Hit(
-                $row->post_id,
-                $highlighter->highlight($row->title ?? ''),
-                $highlighter->highlight($highlighter->truncate(remove_formatting(
-                    $row->comment_body && in_array('comments', $in, true)
-                        ? $row->comment_body
-                        : $row->post_body ?? '',
-                ))),
-            ),
-        )->all();
-
-        return new Results(
-            hits: $hits,
-            total: $total,
-            exhaustiveTotal: true,
-            channelHits: $channels->pluck('hits', 'id')->toArray(),
-        );
+        return $query->toBase();
     }
 }

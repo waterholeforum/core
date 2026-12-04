@@ -19,6 +19,8 @@ class ChannelUser extends Model
 {
     public $timestamps = false;
 
+    public $incrementing = false;
+
     protected $table = 'channel_user';
 
     protected $casts = [

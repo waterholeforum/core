@@ -76,6 +76,18 @@ describe('cp users', function () {
         $this->assertDatabaseHas('users', ['id' => $user->id, 'name' => 'New Name']);
     });
 
+    test('filter users by quoted name', function () {
+        User::factory()->create(['name' => 'Jane Smith']);
+        User::factory()->create(['name' => 'Jane Doe']);
+
+        $this
+            ->actingAs(User::factory()->admin()->create())
+            ->get(route('waterhole.cp.users.index', ['q' => '"Jane Smith"']))
+            ->assertOk()
+            ->assertSeeText('Jane Smith')
+            ->assertDontSeeText('Jane Doe');
+    });
+
     test('impersonate user', function () {
         $admin = User::factory()->admin()->create();
         $target = User::factory()->create();

@@ -10,6 +10,7 @@ use Waterhole\Http\Controllers\Controller;
 use Waterhole\Models\User;
 
 use function Waterhole\internal_url;
+use function Waterhole\like_sql;
 
 /**
  * Controller for CP user management.
@@ -49,7 +50,12 @@ class UserController extends Controller
                 } elseif (filter_var($token[0], FILTER_VALIDATE_INT)) {
                     $query->where('id', $token[0]);
                 } else {
-                    $query->whereLike('name', $token[0] . '%');
+                    $query->whereRaw(...like_sql(
+                        $query,
+                        'name',
+                        str_replace('"', '', $token[0]),
+                        suffix: '%',
+                    ));
                 }
             }
         }

@@ -200,6 +200,23 @@ describe('notifications ui', function () {
             ->assertRedirect(Comment::findOrFail($comment->id)->post_url);
     });
 
+    test('marks only own grouped notifications as read when opened', function () {
+        $post = Post::factory()->for(Channel::factory()->public())->create();
+        [$user, $other] = User::factory()->count(2)->create();
+
+        $post->followedBy()->attach([$user->id, $other->id], ['notifications' => 'follow']);
+
+        Comment::factory()->for($post)->create(['is_approved' => true]);
+
+        $this
+            ->actingAs($user)
+            ->get(route('waterhole.notifications.go', $user->notifications()->firstOrFail()))
+            ->assertRedirect();
+
+        expect($user->unreadNotifications()->count())->toBe(0);
+        expect($other->unreadNotifications()->count())->toBe(1);
+    });
+
     test('marks notification as read', function () {
         $user = User::factory()->create();
         $sender = User::factory()->create();

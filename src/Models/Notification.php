@@ -68,13 +68,19 @@ class Notification extends DatabaseNotification
     }
 
     /**
-     * Query notifications that have the same type and group as a notification.
+     * Query notifications that have the same recipient, type, and group as a notification.
      */
     #[Scope]
     protected function groupedWith(Builder $query, Notification $notification): void
     {
         if ($notification->group_type && $notification->group_id) {
-            $query->where($notification->only(['type', 'group_type', 'group_id']));
+            $query->where($notification->only([
+                'notifiable_type',
+                'notifiable_id',
+                'type',
+                'group_type',
+                'group_id',
+            ]));
         } else {
             $query->whereKey($notification->getKey());
         }

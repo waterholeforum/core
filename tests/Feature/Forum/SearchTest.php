@@ -3,16 +3,11 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Routing\RouteCollection;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
 use Waterhole\Database\Seeders\GroupsSeeder;
 use Waterhole\Extend;
 use Waterhole\Models\Channel;
+use Waterhole\Models\Comment;
 use Waterhole\Models\Post;
-use Waterhole\Providers\RouteServiceProvider;
-use Waterhole\Providers\SearchServiceProvider;
-use Waterhole\Search\FullTextSearchEngine;
 use Waterhole\Search\LikeSearchEngine;
 
 uses(RefreshDatabase::class);
@@ -20,16 +15,6 @@ uses(RefreshDatabase::class);
 beforeEach(function () {
     $this->seed(GroupsSeeder::class);
 });
-
-function configureSearchEngine(?string $engine): void
-{
-    config()->set('waterhole.system.search_engine', $engine);
-
-    app()->register(SearchServiceProvider::class, true);
-
-    Route::setRoutes(new RouteCollection());
-    app()->register(RouteServiceProvider::class, true);
-}
 
 describe('search interface', function () {
     test('search returns matching visible posts', function (string $query) {
@@ -46,6 +31,40 @@ describe('search interface', function () {
             ->assertSeeText('Waterhole search term')
             ->assertDontSeeText('Other post');
     })->with(['without channel filter' => '', 'empty channel filter' => '&channels=']);
+
+    test('search lists each post once with its matching comment', function () {
+        configureSearchEngine(LikeSearchEngine::class);
+
+        $post = Post::factory()->for(Channel::factory()->public())->create([
+            'title' => 'Waterhole search term',
+        ]);
+
+        Comment::factory()->for($post)->create(['body' => 'Unrelated reply']);
+        Comment::factory()->for($post)->create(['body' => 'Reply about waterhole']);
+
+        $response = $this
+            ->get('/search?q=waterhole')
+            ->assertOk()
+            ->assertSeeText('Reply about')
+            ->assertDontSeeText('Unrelated reply');
+
+        expect(substr_count(strip_tags($response->getContent()), 'Waterhole search term'))->toBe(1);
+    });
+
+    test('search matches wildcard characters literally', function () {
+        configureSearchEngine(LikeSearchEngine::class);
+
+        $channel = Channel::factory()->public()->create();
+
+        Post::factory()->for($channel)->create(['title' => 'Discount of 100% today']);
+        Post::factory()->for($channel)->create(['title' => 'Bought 1000 apples']);
+
+        $this
+            ->get('/search?q=' . urlencode('100%'))
+            ->assertOk()
+            ->assertSeeText('today')
+            ->assertDontSeeText('apples');
+    });
 
     test('search sorts results by latest or top', function () {
         configureSearchEngine(LikeSearchEngine::class);
@@ -126,21 +145,23 @@ describe('search interface', function () {
 
         $this->get('/search')->assertNotFound();
     });
-});
 
-describe('search engines', function () {
-    test('full-text search route returns matches when supported', function () {
-        if (!in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb', 'pgsql'])) {
-            $this->markTestSkipped('Full-text search requires MySQL/MariaDB/PostgreSQL.');
-        }
+    test('search ignores comments hidden from the user', function () {
+        configureSearchEngine(LikeSearchEngine::class);
 
-        configureSearchEngine(FullTextSearchEngine::class);
-
-        Post::factory()->for(Channel::factory()->public()->create())->create([
-            'title' => 'Waterhole search term',
-            'body' => 'Other content',
+        $post = Post::factory()->for(Channel::factory()->public())->create([
+            'title' => 'Visible post',
         ]);
 
-        $this->get('/search?q=waterhole')->assertOk()->assertSeeText('Waterhole');
+        Comment::factory()->for($post)->createQuietly([
+            'body' => 'Unapproved waterhole',
+            'is_approved' => false,
+        ]);
+        Comment::factory()->for($post)->create([
+            'body' => 'Deleted waterhole',
+            'deleted_at' => now(),
+        ]);
+
+        $this->get('/search?q=waterhole')->assertOk()->assertDontSeeText('Visible post');
     });
 });
