@@ -38,7 +38,7 @@ class NewPost extends Notification
         ]));
     }
 
-    public function excerpt(): string
+    public function excerpt(): HtmlString
     {
         return $this->post->body_html;
     }

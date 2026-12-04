@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix search being case-sensitive on PostgreSQL when full-text search is unavailable
 - Fix following and ignoring channels on PostgreSQL
 - Fix number formatting error on PHP 8.5 ([#114](https://github.com/waterholeforum/core/pull/114) by @efast1568)
+- Fix new post notification emails showing the post body as escaped HTML
 
 ## [0.7.3] - 2026-11-10
 
