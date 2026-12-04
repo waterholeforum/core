@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- Fix search matching and showing excerpts of deleted and unapproved comments
 - Fix opening a notification marking other users' grouped notifications as read ([#117](https://github.com/waterholeforum/core/issues/117) by @carfeii)
 
 ### Fixed

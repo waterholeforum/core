@@ -4,6 +4,7 @@ namespace Waterhole\Search;
 
 use Exception;
 use Waterhole\Models\Channel;
+use Waterhole\Models\Comment;
 use Waterhole\Models\Post;
 
 use function Waterhole\remove_formatting;
@@ -33,8 +34,14 @@ class FullTextSearchEngine implements EngineInterface
             }
         });
 
+        // Only join comments that are visible to the user, so that hidden
+        // comments can't be found or shown as snippets.
         if (in_array('comments', $in)) {
-            $query->leftJoin('comments', 'comments.post_id', '=', 'posts.id');
+            $query->leftJoin('comments', fn($join) => $join->on(
+                'comments.post_id',
+                '=',
+                'posts.id',
+            )->whereIn('comments.id', Comment::select('comments.id')));
         }
 
         // Get a breakdown of each channel and how many hits were found within

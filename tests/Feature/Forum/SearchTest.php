@@ -147,6 +147,32 @@ describe('search interface', function () {
 });
 
 describe('search engines', function () {
+    test('search ignores comments hidden from the user', function (string $engine) {
+        if (
+            $engine === FullTextSearchEngine::class
+            && !in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb', 'pgsql'])
+        ) {
+            $this->markTestSkipped('Full-text search requires MySQL/MariaDB/PostgreSQL.');
+        }
+
+        configureSearchEngine($engine);
+
+        $post = Post::factory()->for(Channel::factory()->public())->create([
+            'title' => 'Visible post',
+        ]);
+
+        Comment::factory()->for($post)->createQuietly([
+            'body' => 'Unapproved waterhole',
+            'is_approved' => false,
+        ]);
+        Comment::factory()->for($post)->create([
+            'body' => 'Deleted waterhole',
+            'deleted_at' => now(),
+        ]);
+
+        $this->get('/search?q=waterhole')->assertOk()->assertDontSeeText('Visible post');
+    })->with([LikeSearchEngine::class, FullTextSearchEngine::class]);
+
     test('full-text search route returns matches when supported', function () {
         if (!in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb', 'pgsql'])) {
             $this->markTestSkipped('Full-text search requires MySQL/MariaDB/PostgreSQL.');
