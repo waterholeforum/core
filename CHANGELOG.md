@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### ⚠️ Breaking Changes
+
+- **Requirements:** Require Laravel 12 or later
+- **Permissions:**
+    - Replace `Waterhole\Models\PermissionCollection` with `Waterhole\Permissions\PermissionRepository`, which `Waterhole::permissions()` now returns
+    - Store `view` permissions for channels, pages, and links on their `Structure` node instead of the content model; use `permissionScope($ability)` to find where an ability is stored
+- **Posts:** Replace the `posts.is_pinned` column with `pinned_scope` (a `PinnedScope` enum of `channel` or `global`)
+- **Home page:** Remove `IndexController::home()` and the `MaybeRequireLogin` middleware. The home route renders `waterhole::forum.home` directly, and guests are no longer redirected to log in when nothing is public. To require login, replace the `home` route using the `ForumRoutes` extender with the `waterhole.auth` middleware
+- **Components and fields:**
+    - Remove the `PostFeedChannel` component and the `channel` item from the `PostFeed` extender's `header` list; channel and page headers are now rendered by `StructureHeader` on the index page
+    - Replace the `ChannelName`, `ChannelDescription`, and `PageName` form fields with `StructureName` and `StructureDescription`
+    - `PostFeedPinned` no longer accepts a `feed` argument
+
+### Added
+
+- Nest channels, pages, and links beneath other channels and pages, with breadcrumbs and a list of child items on the parent's page
+- Give pages and links a description
+- Choose whether a post should be pinned globally or just in its channel
+- Pinned posts now show a Pinned badge
+- Filter posts by Answered or Unanswered in channels with answers enabled
+- Filter post feeds by tag, and change a post's tags with the Edit Tags action
+
+### Changed
+
+- Choose whether a structure item is listed from its edit form
+
 ## [0.7.2] - 2026-08-31
 
 ### Changed
