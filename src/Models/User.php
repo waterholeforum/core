@@ -343,12 +343,13 @@ class User extends Model implements
                 $query->where('notifications.created_at', '>', $this->notifications_read_at);
             }
 
-            $groupType = "COALESCE(group_type, CONCAT('', id))";
-            $groupId = "COALESCE(group_id, CONCAT('', id))";
-
             return $query
                 ->distinct()
-                ->count(new Expression("CONCAT(type, '\x1f', $groupType, '\x1f', $groupId)"));
+                ->count(
+                    new Expression(
+                        "CONCAT_WS('\x1f', type, group_type, group_id, CASE WHEN group_id IS NULL THEN id END)",
+                    ),
+                );
         })->shouldCache();
     }
 
