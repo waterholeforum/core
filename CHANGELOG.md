@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fix search matching and showing excerpts of deleted and unapproved comments
 - Fix opening a notification marking other users' grouped notifications as read ([#117](https://github.com/waterholeforum/core/issues/117) by @carfeii)
+- Fix uploaded SVGs being able to run scripts on servers that detect them as `image/svg`
 
 ### Fixed
 

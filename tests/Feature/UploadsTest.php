@@ -33,8 +33,11 @@ test('keeps pixel dimensions for standard-density images', function () {
 test('stores files that browsers may execute as plain text', function (
     string $name,
     string $content,
+    ?string $type = null,
 ) {
-    $upload = Upload::fromFile(UploadedFile::fake()->createWithContent($name, $content));
+    $upload = Upload::fromFile(
+        UploadedFile::fake()->createWithContent($name, $content)->mimeType($type),
+    );
 
     expect($upload)->filename->toEndWith('.txt')->type->toBe('text/plain');
     Storage::disk(config('waterhole.uploads.disk'))->assertExists('uploads/' . $upload->filename);
@@ -43,6 +46,12 @@ test('stores files that browsers may execute as plain text', function (
     'svg' => [
         'image.svg',
         '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>',
+    ],
+    // Older versions of libmagic detect SVGs without the +xml suffix.
+    'svg without suffix' => [
+        'image.svg',
+        '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>',
+        'image/svg',
     ],
     'xml' => [
         'feed.rss',

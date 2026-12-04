@@ -39,6 +39,7 @@ class Upload extends Model
             '*html',
             '*/xml',
             '*+xml',
+            'image/svg',
             '*javascript',
             '*ecmascript',
             '*php',
