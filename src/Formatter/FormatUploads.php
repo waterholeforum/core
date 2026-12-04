@@ -86,6 +86,7 @@ abstract class FormatUploads
             ...Utils::getAttributeValues($xml, 'IMG', 'src'),
         ])
             ->filter(fn($url) => str_starts_with($url, static::PROTOCOL))
-            ->map(fn($url) => substr($url, strlen(static::PROTOCOL)))->all();
+            ->map(fn($url) => substr($url, strlen(static::PROTOCOL)))
+            ->all();
     }
 }

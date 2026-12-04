@@ -22,7 +22,6 @@ class StructureHeadingController extends Controller
 
     public function create()
     {
-
         return view('waterhole::cp.structure.heading');
     }
 

@@ -10,7 +10,8 @@
     @if ($channel)
         {{-- Hide the channel label from posts in the channel being viewed --}}
         <style>
-            .post-feed__content .channel-label[data-channel='{{ $channel->slug }}'] {
+            .post-feed__content
+                .channel-label[data-channel='{{ $channel->slug }}'] {
                 display: none;
             }
         </style>

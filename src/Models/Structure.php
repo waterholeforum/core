@@ -111,7 +111,12 @@ class Structure extends Model
      */
     public function breadcrumbs(): Collection
     {
-        return $this->ancestorsAndSelf()->withoutGlobalScopes()->with('content')->orderBy('depth')->get();
+        return $this
+            ->ancestorsAndSelf()
+            ->withoutGlobalScopes()
+            ->with('content')
+            ->orderBy('depth')
+            ->get();
     }
 
     public static function flattenTree(Collection $tree): Collection
@@ -178,7 +183,11 @@ class Structure extends Model
         $customGroups = Group::all()->filter->isCustom();
 
         foreach ($nodes as $node) {
-            $canView = fn($recipient) => Waterhole::permissions()->can($recipient, 'view', $node->parent);
+            $canView = fn($recipient) => Waterhole::permissions()->can(
+                $recipient,
+                'view',
+                $node->parent,
+            );
             $permissions = $node->permissions()->with('recipient')->get();
 
             if ($node->content && method_exists($node->content, 'permissions')) {
@@ -187,9 +196,11 @@ class Structure extends Model
                 );
             }
 
-            $hidden = $permissions->filter(fn(Permission $permission) => (
-                $permission->recipient && !$canView($permission->recipient)
-            ));
+            $hidden = $permissions->filter(
+                fn(Permission $permission) => (
+                    $permission->recipient && !$canView($permission->recipient)
+                ),
+            );
 
             foreach ($hidden as $permission) {
                 $permission->delete();

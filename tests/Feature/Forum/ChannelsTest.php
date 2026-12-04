@@ -72,12 +72,14 @@ describe('channel feeds', function () {
         Post::factory()->for($child)->create(['title' => 'Child post']);
         Post::factory()->for($hidden)->create(['title' => 'Hidden post']);
 
-        $this->get($parent->url)
+        $this
+            ->get($parent->url)
             ->assertOk()
             ->assertSeeText(['Parent post', 'Child post'])
             ->assertDontSeeText('Hidden post');
 
-        $this->get(route('waterhole.rss.channel', ['channel' => $parent]))
+        $this
+            ->get(route('waterhole.rss.channel', ['channel' => $parent]))
             ->assertOk()
             ->assertSee(['Parent post', 'Child post'])
             ->assertDontSee('Hidden post');
@@ -86,7 +88,8 @@ describe('channel feeds', function () {
 
         $this->get($parent->url)->assertSeeText('Parent post')->assertDontSeeText('Child post');
 
-        $this->get(route('waterhole.rss.channel', ['channel' => $parent]))
+        $this
+            ->get(route('waterhole.rss.channel', ['channel' => $parent]))
             ->assertSee('Parent post')
             ->assertDontSee('Child post');
     });

@@ -54,7 +54,9 @@ class Permissions extends Field
 
     private function isStructurable(): bool
     {
-        return $this->model && in_array(Structurable::class, class_uses_recursive($this->model), true);
+        return (
+            $this->model && in_array(Structurable::class, class_uses_recursive($this->model), true)
+        );
     }
 
     private function resolveParent(): ?Structure
