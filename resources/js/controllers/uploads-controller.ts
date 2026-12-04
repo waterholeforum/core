@@ -76,9 +76,15 @@ export default class extends Controller<HTMLElement> {
             file.type.startsWith('image/') && file.type !== 'image/svg+xml'
                 ? '!'
                 : '';
+        // Escape Markdown so names like "draft].pdf" don't break the link. Image
+        // alt text isn't formatted and doesn't unescape pipes, so leave them.
+        const name = file.name.replace(
+            prefix ? /[\\`*_~^<>[\]]/g : /[\\`*_~^<>|[\]]/g,
+            '\\$&',
+        );
         // Unique so same-named files (even from restored drafts) don't swap places.
         const id = Math.random().toString(36).slice(2, 10);
-        const placeholder = `${prefix}[Uploading ${file.name}](#${id})`;
+        const placeholder = `${prefix}[Uploading ${name}](#${id})`;
         const [selectionStart, selectionEnd] = this.editor.range();
         const before = this.inputTarget.value.slice(0, selectionStart);
         const after = this.inputTarget.value.slice(selectionEnd);
@@ -106,7 +112,7 @@ export default class extends Controller<HTMLElement> {
                 .post(this.urlValue, { body })
                 .json<{ url: string }>();
 
-            replacement = `${prefix}[${file.name}](${data.url})`;
+            replacement = `${prefix}[${name}](${data.url})`;
         } catch (e) {}
 
         const value = this.inputTarget.value;
