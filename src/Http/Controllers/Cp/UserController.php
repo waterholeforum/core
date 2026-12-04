@@ -48,7 +48,12 @@ class UserController extends Controller
                 } elseif (filter_var($token[0], FILTER_VALIDATE_INT)) {
                     $query->where('id', $token[0]);
                 } else {
-                    $query->whereRaw(...like_sql($query, 'name', $token[0], suffix: '%'));
+                    $query->whereRaw(...like_sql(
+                        $query,
+                        'name',
+                        str_replace('"', '', $token[0]),
+                        suffix: '%',
+                    ));
                 }
             }
         }
