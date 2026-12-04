@@ -60,6 +60,14 @@ jobs:
             image: mariadb:11.4
             connection: mariadb
             healthcheck: healthcheck.sh --connect --innodb_initialized
+          - name: PostgreSQL 17
+            image: postgres:17
+            connection: pgsql
+            port: 5432
+            username: postgres
+            healthcheck: pg_isready
+            # Browser tests hang on PostgreSQL, so only run feature tests.
+            tests: tests/Feature
 
     services:
       database:
@@ -69,8 +77,10 @@ jobs:
           MYSQL_DATABASE: waterhole_test
           MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: yes
           MARIADB_DATABASE: waterhole_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: waterhole_test
         ports:
-          - 3306/tcp
+          - ${{ matrix.port || 3306 }}/tcp
         options: --health-cmd="${{ matrix.healthcheck }}" --health-interval=10s --health-timeout=5s --health-retries=3
 
     name: PHP 8.5 / ${{ matrix.name }}
@@ -98,13 +108,13 @@ jobs:
           pnpm exec playwright install
 
       - name: Run tests
-        run: vendor/bin/pest
+        run: vendor/bin/pest ${{ matrix.tests }}
         env:
           DB_CONNECTION: ${{ matrix.connection }}
           DB_HOST: 127.0.0.1
-          DB_PORT: ${{ job.services.database.ports[3306] }}
+          DB_PORT: ${{ job.services.database.ports[matrix.port || 3306] }}
           DB_DATABASE: waterhole_test
-          DB_USERNAME: root
+          DB_USERNAME: ${{ matrix.username || 'root' }}
 
       - name: Upload screenshots on failure
         uses: actions/upload-artifact@v4

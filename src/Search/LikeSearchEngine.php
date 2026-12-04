@@ -19,15 +19,18 @@ class LikeSearchEngine implements EngineInterface
     ): Results {
         $includeComments = in_array('comments', $in, true);
 
-        $query = Post::query()->where(function ($query) use ($in, $q) {
+        // LIKE is case-sensitive on PostgreSQL, unlike MySQL and SQLite.
+        $like = (new Post())->getConnection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+
+        $query = Post::query()->where(function ($query) use ($in, $q, $like) {
             if (in_array('title', $in, true)) {
-                $query->orWhere('posts.title', 'like', "%$q%");
+                $query->orWhere('posts.title', $like, "%$q%");
             }
             if (in_array('body', $in, true)) {
-                $query->orWhere('posts.body', 'like', "%$q%");
+                $query->orWhere('posts.body', $like, "%$q%");
             }
             if (in_array('comments', $in, true)) {
-                $query->orWhere('comments.body', 'like', "%$q%");
+                $query->orWhere('comments.body', $like, "%$q%");
             }
         });
 
