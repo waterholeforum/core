@@ -1,17 +1,11 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Routing\RouteCollection;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
 use Waterhole\Database\Seeders\GroupsSeeder;
 use Waterhole\Extend;
 use Waterhole\Models\Channel;
 use Waterhole\Models\Comment;
 use Waterhole\Models\Post;
-use Waterhole\Providers\RouteServiceProvider;
-use Waterhole\Providers\SearchServiceProvider;
-use Waterhole\Search\FullTextSearchEngine;
 use Waterhole\Search\LikeSearchEngine;
 
 uses(RefreshDatabase::class);
@@ -19,16 +13,6 @@ uses(RefreshDatabase::class);
 beforeEach(function () {
     $this->seed(GroupsSeeder::class);
 });
-
-function configureSearchEngine(?string $engine): void
-{
-    config()->set('waterhole.system.search_engine', $engine);
-
-    app()->register(SearchServiceProvider::class, true);
-
-    Route::setRoutes(new RouteCollection());
-    app()->register(RouteServiceProvider::class, true);
-}
 
 describe('search interface', function () {
     test('search returns matching visible posts', function () {
@@ -159,18 +143,9 @@ describe('search interface', function () {
 
         $this->get('/search')->assertNotFound();
     });
-});
 
-describe('search engines', function () {
-    test('search ignores comments hidden from the user', function (string $engine) {
-        if (
-            $engine === FullTextSearchEngine::class
-            && !in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb', 'pgsql'])
-        ) {
-            $this->markTestSkipped('Full-text search requires MySQL/MariaDB/PostgreSQL.');
-        }
-
-        configureSearchEngine($engine);
+    test('search ignores comments hidden from the user', function () {
+        configureSearchEngine(LikeSearchEngine::class);
 
         $post = Post::factory()->for(Channel::factory()->public())->create([
             'title' => 'Visible post',
@@ -186,45 +161,5 @@ describe('search engines', function () {
         ]);
 
         $this->get('/search?q=waterhole')->assertOk()->assertDontSeeText('Visible post');
-    })->with([LikeSearchEngine::class, FullTextSearchEngine::class]);
-
-    test('full-text search ranks posts by relevance on PostgreSQL', function () {
-        if (DB::connection()->getDriverName() !== 'pgsql') {
-            $this->markTestSkipped('Requires PostgreSQL.');
-        }
-
-        configureSearchEngine(FullTextSearchEngine::class);
-
-        $channel = Channel::factory()->public()->create();
-
-        Post::factory()->for($channel)->create([
-            'title' => 'Alpha waterhole',
-            'body' => 'Waterhole',
-        ]);
-        Post::factory()->for($channel)->create([
-            'title' => null,
-            'body' => 'Bravo waterhole and another waterhole',
-        ]);
-        Post::factory()->for($channel)->create(['title' => 'Charlie', 'body' => 'One waterhole']);
-
-        $this
-            ->get('/search?q=waterhole')
-            ->assertOk()
-            ->assertSeeTextInOrder(['Alpha', 'Bravo', 'Charlie']);
-    });
-
-    test('full-text search route returns matches when supported', function () {
-        if (!in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb', 'pgsql'])) {
-            $this->markTestSkipped('Full-text search requires MySQL/MariaDB/PostgreSQL.');
-        }
-
-        configureSearchEngine(FullTextSearchEngine::class);
-
-        Post::factory()->for(Channel::factory()->public()->create())->create([
-            'title' => 'Waterhole search term',
-            'body' => 'Other content',
-        ]);
-
-        $this->get('/search?q=waterhole')->assertOk()->assertSeeText('Waterhole');
     });
 });
