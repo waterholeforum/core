@@ -11,6 +11,7 @@ use Waterhole\Models\Group;
 use Waterhole\Models\User;
 
 use function Waterhole\get_contrast_color;
+use function Waterhole\like_sql;
 use function Waterhole\username;
 
 /**
@@ -123,27 +124,16 @@ abstract class FormatMentions
             return false;
         }
 
-        $operator = (new User())->getConnection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+        $query = $type === static::TYPE_GROUP ? Group::where('is_public', true) : User::query();
 
-        if ($type === static::TYPE_GROUP) {
-            if ($group = Group::where('is_public', true)->firstWhere('name', $operator, $name)) {
-                $tag->setAttribute('id', $group->id);
-                $tag->setAttribute('name', $group->name);
-
-                return true;
-            }
-
+        if (!($model = $query->whereRaw(...like_sql($query, 'name', $name))->first())) {
             return false;
         }
 
-        if ($user = User::firstWhere('name', $operator, $name)) {
-            $tag->setAttribute('id', $user->id);
-            $tag->setAttribute('name', $user->name);
+        $tag->setAttribute('id', $model->id);
+        $tag->setAttribute('name', $model->name);
 
-            return true;
-        }
-
-        return false;
+        return true;
     }
 
     /**

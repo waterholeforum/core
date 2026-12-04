@@ -40,6 +40,15 @@ test('user mentions notify mentioned users except for author', function () {
     NotificationFacade::assertNotSentTo($author, Mention::class);
 });
 
+test('user mentions match names literally', function () {
+    User::factory()->create(['name' => 'johnXdoe']);
+    $recipient = User::factory()->create(['name' => 'john_doe']);
+
+    $post = Post::factory()->for(Channel::factory()->public())->create(['body' => '@JOHN_DOE']);
+
+    expect($post->mentions()->pluck('mentionable_id')->all())->toBe([$recipient->id]);
+});
+
 test('group mentions notify group members except for author', function () {
     NotificationFacade::fake();
 

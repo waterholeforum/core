@@ -5,6 +5,7 @@ namespace Waterhole;
 use BladeUI\Icons\Exceptions\SvgNotFound;
 use Closure;
 use Exception;
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\HtmlString;
@@ -237,4 +238,30 @@ function icon(?string $icon, array $attributes = []): string
 function is_absolute_url(string $path): bool
 {
     return str_starts_with($path, 'https://') || str_starts_with($path, 'http://');
+}
+
+/**
+ * Build a case-insensitive LIKE condition that matches a value literally, with
+ * optional wildcards before and after it.
+ *
+ * @return array{string, array} The SQL and bindings, to spread into `whereRaw`.
+ */
+function like_sql(
+    Builder $query,
+    string $column,
+    string $value,
+    string $prefix = '',
+    string $suffix = '',
+): array {
+    // LIKE is case-sensitive on PostgreSQL, unlike MySQL and SQLite.
+    $operator = $query->getConnection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+
+    // Escape wildcards so they match literally. SQLite has no default escape
+    // character, so specify one that is portable.
+    $value = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $value);
+
+    return [
+        $query->getGrammar()->wrap($column) . " $operator ? escape '!'",
+        [$prefix . $value . $suffix],
+    ];
 }
