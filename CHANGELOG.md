@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fix errors in search and notifications on PostgreSQL ([#113](https://github.com/waterholeforum/core/pull/113) by @efast1568)
+- Fix comment relevance being scored against the post body in full-text search ([#113](https://github.com/waterholeforum/core/pull/113) by @efast1568)
+- Fix full-text search results not always being sorted by relevance
+- Fix search being case-sensitive on PostgreSQL when full-text search is unavailable
+- Fix following and ignoring channels on PostgreSQL
+- Fix number formatting error on PHP 8.5 ([#114](https://github.com/waterholeforum/core/pull/114) by @efast1568)
+
 ## [0.7.3] - 2026-11-10
 
 ### Security
