@@ -135,6 +135,9 @@ class FullTextSearchEngine implements EngineInterface
                 }
         }
 
+        // Break ties so that pagination is stable.
+        $results->orderByDesc('post_id');
+
         // Finally we get the query results and map them into Hit instances.
         // For each hit we highlight the relevant words and truncate the body
         // to the most relevant part.

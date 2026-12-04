@@ -54,6 +54,7 @@ class LikeSearchEngine implements EngineInterface
 
         $query
             ->orderByDesc($sort === 'top' ? 'posts.score' : 'posts.created_at')
+            ->orderByDesc('posts.id')
             ->select(['posts.id as post_id', 'posts.title', 'posts.body as post_body']);
 
         if (in_array('comments', $in, true)) {
