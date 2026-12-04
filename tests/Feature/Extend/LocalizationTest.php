@@ -25,7 +25,9 @@ describe('locales', function () {
         $this->get('/')->assertOk()->assertSeeText('French')->assertSeeText('Pirate');
     });
 
-    test('preserves BCP 47 locale identifiers during browser language negotiation', function (string $locale) {
+    test('preserves BCP 47 locale identifiers during browser language negotiation', function (
+        string $locale,
+    ) {
         $this->seed(GroupsSeeder::class);
 
         Channel::factory()->public()->create();

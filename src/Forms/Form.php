@@ -71,6 +71,8 @@ abstract class Form
 
     private function getFields(): array
     {
-        return $this->fields ??= array_filter($this->fields(), fn($field) => $field?->shouldRender());
+        return $this->fields ??= array_filter($this->fields(), fn(
+            $field,
+        ) => $field?->shouldRender());
     }
 }
