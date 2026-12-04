@@ -28,16 +28,6 @@ class NotificationController extends Controller
 
         $user->update(['notifications_read_at' => now()]);
 
-        $isPgsql = $user->getConnection()->getDriverName() === 'pgsql';
-
-        if ($isPgsql) {
-            $groupType = 'COALESCE(group_type, id::text)';
-            $groupId = 'COALESCE(group_id::text, id::text)';
-        } else {
-            $groupType = "COALESCE(group_type, CONCAT('', id))";
-            $groupId = "COALESCE(group_id, CONCAT('', id))";
-        }
-
         // Notifications can be grouped together by their subject. When listing
         // notifications, we only show the most recent notification in each
         // "group", so the user doesn't get overwhelmed by lots of activity.
@@ -45,7 +35,7 @@ class NotificationController extends Controller
             ->notifications()
             ->select('*')
             ->selectRaw(
-                "ROW_NUMBER() OVER(PARTITION BY type, $groupType, $groupId ORDER BY created_at DESC) AS r",
+                'ROW_NUMBER() OVER(PARTITION BY type, group_type, group_id, CASE WHEN group_id IS NULL THEN id END ORDER BY created_at DESC) AS r',
             );
 
         $notifications = Notification::from('notifications')

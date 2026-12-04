@@ -343,21 +343,13 @@ class User extends Model implements
                 $query->where('notifications.created_at', '>', $this->notifications_read_at);
             }
 
-            $isPgsql = $this->getConnection()->getDriverName() === 'pgsql';
-
-            if ($isPgsql) {
-                $groupType = 'COALESCE(group_type, id::text)';
-                $groupId = 'COALESCE(group_id::text, id::text)';
-                $countExpression = "type || '\x1f' || $groupType || '\x1f' || $groupId";
-            } else {
-                $groupType = "COALESCE(group_type, CONCAT('', id))";
-                $groupId = "COALESCE(group_id, CONCAT('', id))";
-                $countExpression = "CONCAT(type, '\x1f', $groupType, '\x1f', $groupId)";
-            }
-
             return $query
                 ->distinct()
-                ->count(new Expression($countExpression));
+                ->count(
+                    new Expression(
+                        "CONCAT_WS('\x1f', type, group_type, group_id, CASE WHEN group_id IS NULL THEN id END)",
+                    ),
+                );
         })->shouldCache();
     }
 

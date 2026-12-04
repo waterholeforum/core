@@ -69,22 +69,25 @@ class FullTextSearchEngine implements EngineInterface
         // information we need. We will wrap a final "outer" query around this
         // to ensure that we only get one result per post, even if it contains
         // multiple relevant comments inside.
-        $query->select(['posts.id as post_id', 'posts.title', 'posts.body as post_body']);
+        $query->select([
+            'posts.id as post_id',
+            'posts.title',
+            'posts.body as post_body',
+            'posts.created_at',
+            'posts.score',
+        ]);
         $score = [];
-        $scoreExpressions = [];
 
         if (in_array('title', $in)) {
             $score[] = 'tscore';
             $sql = $this->getScoreSql($isPgsql, $grammar->wrap('posts.title'));
             $query->selectRaw("$sql * 10 as tscore", [$q]);
-            $scoreExpressions[] = "$sql * 10";
         }
 
         if (in_array('body', $in)) {
             $score[] = 'pscore';
             $sql = $this->getScoreSql($isPgsql, $grammar->wrap('posts.body'));
             $query->selectRaw("$sql as pscore", [$q]);
-            $scoreExpressions[] = $sql;
         }
 
         if (in_array('comments', $in)) {
@@ -99,30 +102,29 @@ class FullTextSearchEngine implements EngineInterface
                     . " ORDER BY $sql DESC) as r",
                     [$q],
                 )
-                ->selectRaw("$sql as cscore", [$q]);
-
-            $scoreExpressions[] = $sql;
+                // Posts without comments have a NULL score from the left join,
+                // which would otherwise sort first on PostgreSQL.
+                ->selectRaw("COALESCE($sql, 0) as cscore", [$q]);
         } else {
             $query->selectRaw('1 as r');
         }
 
+        // Sort in the outer query, where the score aliases are real columns
+        // that can be combined in an expression on every database.
+        $results = $connection->table($query, 'p')->where('r', 1);
+
         switch ($sort) {
             case 'latest':
-                $query->orderByDesc('posts.created_at');
+                $results->orderByDesc('created_at');
                 break;
 
             case 'top':
-                $query->orderByDesc('posts.score');
+                $results->orderByDesc('score');
                 break;
 
             default:
-                if ($scoreExpressions) {
-                    $orderSql = implode(' + ', $scoreExpressions);
-
-                    $query->orderByRaw(
-                        "$orderSql desc",
-                        array_fill(0, substr_count($orderSql, '?'), $q),
-                    );
+                if ($score) {
+                    $results->orderByRaw(implode(' + ', $score) . ' desc');
                 }
         }
 
@@ -131,9 +133,7 @@ class FullTextSearchEngine implements EngineInterface
         // to the most relevant part.
         $highlighter = new Highlighter($q);
 
-        $hits = $connection
-            ->table($query, 'p')
-            ->where('r', 1)
+        $hits = $results
             ->take($limit)
             ->skip($offset)
             ->get()
