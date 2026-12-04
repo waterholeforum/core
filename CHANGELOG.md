@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Fix opening a notification marking other users' grouped notifications as read ([#117](https://github.com/waterholeforum/core/issues/117) by @carfeii)
+
 ### Fixed
 
 - Fix errors in search and notifications on PostgreSQL ([#113](https://github.com/waterholeforum/core/pull/113) by @efast1568)
