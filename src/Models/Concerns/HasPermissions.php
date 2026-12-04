@@ -118,7 +118,11 @@ trait HasPermissions
             return null;
         }
 
-        $permissions = $this->permissionScope($ability)->permissions()->where('ability', $ability);
+        $permissions = $this
+            ->permissionScope($ability)
+            ->permissions()
+            ->where('ability', $ability)
+            ->get(['recipient_type', 'recipient_id']);
 
         $groupIds = $permissions
             ->where('recipient_type', (new Group())->getMorphClass())
