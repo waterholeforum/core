@@ -23,13 +23,13 @@ class LikeSearchEngine implements EngineInterface
 
         $query = Post::query()->where(function ($query) use ($in, $q) {
             if (in_array('title', $in, true)) {
-                $query->orWhere('posts.title', 'like', "%$q%");
+                $query->orWhereLike('posts.title', "%$q%");
             }
             if (in_array('body', $in, true)) {
-                $query->orWhere('posts.body', 'like', "%$q%");
+                $query->orWhereLike('posts.body', "%$q%");
             }
             if (in_array('comments', $in, true)) {
-                $query->orWhere('comments.body', 'like', "%$q%");
+                $query->orWhereLike('comments.body', "%$q%");
             }
         });
 
