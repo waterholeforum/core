@@ -61,6 +61,36 @@ describe('channel feeds', function () {
             ->assertDontSeeText('Hidden channel post');
     });
 
+    test('channel feed includes posts from visible sub-channels', function () {
+        $parent = Channel::factory()->public()->create();
+        $child = Channel::factory()->public()->create();
+        $hidden = Channel::factory()->create();
+        $child->structure->update(['parent_id' => $parent->structure->id]);
+        $hidden->structure->update(['parent_id' => $parent->structure->id]);
+
+        Post::factory()->for($parent)->create(['title' => 'Parent post']);
+        Post::factory()->for($child)->create(['title' => 'Child post']);
+        Post::factory()->for($hidden)->create(['title' => 'Hidden post']);
+
+        $this->get($parent->url)
+            ->assertOk()
+            ->assertSeeText(['Parent post', 'Child post'])
+            ->assertDontSeeText('Hidden post');
+
+        $this->get(route('waterhole.rss.channel', ['channel' => $parent]))
+            ->assertOk()
+            ->assertSee(['Parent post', 'Child post'])
+            ->assertDontSee('Hidden post');
+
+        $parent->update(['include_subchannels' => false]);
+
+        $this->get($parent->url)->assertSeeText('Parent post')->assertDontSeeText('Child post');
+
+        $this->get(route('waterhole.rss.channel', ['channel' => $parent]))
+            ->assertSee('Parent post')
+            ->assertDontSee('Child post');
+    });
+
     test('channel feed honors configured filters', function () {
         $channel = Channel::factory()->public()->create();
         $channel->update(['filters' => [Oldest::class]]);

@@ -23,7 +23,7 @@ class IndexController extends Controller
             filters: $channel->filters ?: config('waterhole.forum.post_filters', []),
             layout: resolve($channel->layout ?: config('waterhole.forum.post_layout')),
             scope: function (Builder $query) use ($channel, $request) {
-                $query->where('posts.channel_id', $channel->id);
+                $query->whereIn('posts.channel_id', $channel->feedChannelIds());
                 $this->applyTagFilters($query, $channel, $request);
             },
             channel: $channel,

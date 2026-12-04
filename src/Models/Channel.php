@@ -31,6 +31,7 @@ use Waterhole\View\TurboStream;
  * @property ?array $filters
  * @property ?string $layout
  * @property ?array $layout_config
+ * @property bool $include_subchannels
  * @property bool $ignore
  * @property bool $answerable
  * @property bool $require_approval_posts
@@ -65,6 +66,7 @@ class Channel extends Model
     protected $casts = [
         'filters' => 'json',
         'layout_config' => 'json',
+        'include_subchannels' => 'bool',
         'ignore' => 'bool',
         'answerable' => 'bool',
         'translations' => 'json',
@@ -154,6 +156,25 @@ class Channel extends Model
     public function taxonomies(): BelongsToMany
     {
         return $this->belongsToMany(Taxonomy::class)->orderBy('taxonomies.name');
+    }
+
+    /**
+     * Get the IDs of the channels whose posts appear in this channel's feed.
+     */
+    public function feedChannelIds(): array
+    {
+        if (!$this->include_subchannels) {
+            return [$this->id];
+        }
+
+        return once(fn() => [
+            $this->id,
+            ...$this->structure
+                ->descendants()
+                ->withoutGlobalScopes()
+                ->where('content_type', $this->getMorphClass())
+                ->pluck('content_id'),
+        ]);
     }
 
     public function abilities(): array

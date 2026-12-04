@@ -14,6 +14,7 @@ use Waterhole\Forms\Fields\ChannelLayout;
 use Waterhole\Forms\Fields\ChannelReactions;
 use Waterhole\Forms\Fields\ChannelSimilarPosts;
 use Waterhole\Forms\Fields\ChannelSlug;
+use Waterhole\Forms\Fields\ChannelSubchannels;
 use Waterhole\Forms\Fields\ChannelTaxonomies;
 use Waterhole\Forms\Fields\Icon;
 use Waterhole\Forms\Fields\Permissions;
@@ -74,10 +75,10 @@ class ChannelForm extends ComponentList
             'layout',
         );
 
-        $this->layout = (new ComponentList())->add(ChannelLayout::class, 'layout')->add(
-            ChannelFilters::class,
-            'filters',
-        );
+        $this->layout = (new ComponentList())
+            ->add(ChannelLayout::class, 'layout')
+            ->add(ChannelFilters::class, 'filters')
+            ->add(ChannelSubchannels::class, 'subchannels');
 
         $this->add(
             fn($model) => new FormSection(

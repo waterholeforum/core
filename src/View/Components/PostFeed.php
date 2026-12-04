@@ -28,7 +28,7 @@ class PostFeed extends Component
         $this->showLastVisit = $filter instanceof Newest || $filter instanceof Latest;
 
         $this->publicChannels = Channel::allPermitted(null);
-        $this->channels = $this->channel ? [$this->channel->id] : Channel::pluck('id')->all();
+        $this->channels = $this->channel?->feedChannelIds() ?? Channel::pluck('id')->all();
 
         $this->header = resolve(\Waterhole\Extend\Ui\PostFeed::class)->header->components([
             'feed' => $feed,

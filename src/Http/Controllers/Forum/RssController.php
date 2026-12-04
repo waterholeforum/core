@@ -28,7 +28,7 @@ class RssController extends Controller
 
     public function channel(Channel $channel)
     {
-        $posts = Post::whereBelongsTo($channel)->latest()->take(20)->get();
+        $posts = Post::whereIn('channel_id', $channel->feedChannelIds())->latest()->take(20)->get();
 
         $feed = new Feed();
         $feed->setTitle($channel->name . ' - ' . config('waterhole.forum.name'));
