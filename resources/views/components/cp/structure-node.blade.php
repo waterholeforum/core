@@ -1,4 +1,5 @@
 <li
+    id="structure-node-{{ $node->id }}"
     class="card cp-structure__node row gap-md"
     data-id="{{ $node->id }}"
     data-depth="{{ $node->depth }}"

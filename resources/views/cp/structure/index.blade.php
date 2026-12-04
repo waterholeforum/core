@@ -23,19 +23,18 @@
             @endforeach
         </ul>
 
-        <turbo-frame id="structure_form" hidden>
-            <form
-                action="{{ route('waterhole.cp.structure') }}"
-                method="post"
-                data-form-target="form"
-            >
-                @csrf
-                <input
-                    type="hidden"
-                    name="order"
-                    data-sortable-target="orderInput"
-                />
-            </form>
-        </turbo-frame>
+        <form
+            action="{{ route('waterhole.cp.structure') }}"
+            method="post"
+            data-form-target="form"
+            hidden
+        >
+            @csrf
+            <input
+                type="hidden"
+                name="order"
+                data-sortable-target="orderInput"
+            />
+        </form>
     </div>
 </x-waterhole::cp-layout>

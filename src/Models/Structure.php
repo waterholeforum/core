@@ -161,8 +161,12 @@ class Structure extends Model
     }
 
     /**
-     * Delete permissions that have no effect because their recipient cannot
+     * Remove permissions that have no effect because their recipient cannot
      * view the parent of the node they apply to.
+     *
+     * A Guest or Member permission also applies to the groups beneath it, so
+     * it is narrowed to whichever of those groups can view the parent rather
+     * than removed outright.
      */
     public static function pruneHiddenPermissions(): void
     {
@@ -171,7 +175,10 @@ class Structure extends Model
             ->with(['parent' => fn($query) => $query->withoutGlobalScopes(), 'content'])
             ->get();
 
+        $customGroups = Group::all()->filter->isCustom();
+
         foreach ($nodes as $node) {
+            $canView = fn($recipient) => Waterhole::permissions()->can($recipient, 'view', $node->parent);
             $permissions = $node->permissions()->with('recipient')->get();
 
             if ($node->content && method_exists($node->content, 'permissions')) {
@@ -180,12 +187,30 @@ class Structure extends Model
                 );
             }
 
-            $permissions
-                ->filter(fn(Permission $permission) => (
-                    $permission->recipient
-                    && !Waterhole::permissions()->can($permission->recipient, 'view', $node->parent)
-                ))
-                ->each->delete();
+            $hidden = $permissions->filter(fn(Permission $permission) => (
+                $permission->recipient && !$canView($permission->recipient)
+            ));
+
+            foreach ($hidden as $permission) {
+                $permission->delete();
+                $recipient = $permission->recipient;
+
+                if (!$recipient instanceof Group || $recipient->isCustom()) {
+                    continue;
+                }
+
+                $narrowed = $recipient->isGuest() && $canView(Group::member())
+                    ? [Group::member()]
+                    : $customGroups->filter($canView);
+
+                foreach ($narrowed as $group) {
+                    Permission::firstOrCreate([
+                        ...$permission->only('scope_type', 'scope_id', 'ability'),
+                        'recipient_type' => $group->getMorphClass(),
+                        'recipient_id' => $group->getKey(),
+                    ]);
+                }
+            }
         }
     }
 

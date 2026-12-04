@@ -13,11 +13,13 @@ use Waterhole\Filters\Oldest;
 use Waterhole\Filters\Top;
 use Waterhole\Filters\Unanswered;
 use Waterhole\Models\Channel;
+use Waterhole\Models\Group;
 use Waterhole\Models\Page;
 use Waterhole\Models\Structure;
 use Waterhole\Models\StructureHeading;
 use Waterhole\Models\StructureLink;
 use Waterhole\Models\User;
+use Waterhole\Waterhole;
 
 uses(RefreshDatabase::class);
 
@@ -72,6 +74,37 @@ describe('structure hierarchy', function () {
             ->assertRedirect(route('waterhole.cp.structure'));
 
         expect($channel->structure->fresh()->parent_id)->toBe($page->structure->id);
+    });
+
+    test('moving beneath a restricted parent narrows access to its groups', function () {
+        $staff = Group::create(['name' => 'Staff']);
+        $other = Group::create(['name' => 'Other']);
+        $page = Page::factory()->create();
+        $page->savePermissions(["group:{$staff->id}" => ['view' => true]]);
+        $channel = Channel::factory()->public()->create();
+
+        $this
+            ->actingAs(cpStructureAdmin())
+            ->post(route('waterhole.cp.structure'), [
+                'order' => json_encode([
+                    ['id' => $page->structure->id, 'parent_id' => null, 'position' => 0],
+                    [
+                        'id' => $channel->structure->id,
+                        'parent_id' => $page->structure->id,
+                        'position' => 0,
+                    ],
+                ]),
+            ])
+            ->assertRedirect(route('waterhole.cp.structure'));
+
+        $permissions = Waterhole::permissions();
+
+        expect($permissions->can($staff, 'view', $channel))->toBeTrue();
+        expect($permissions->can($staff, 'post', $channel))->toBeTrue();
+        expect($permissions->can($other, 'view', $channel))->toBeFalse();
+        expect($channel->structure->permissions()->pluck('recipient_id')->all())->toBe([
+            $staff->id,
+        ]);
     });
 
     test('moves never grant access to more users', function () {
