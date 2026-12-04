@@ -9,11 +9,9 @@ use Illuminate\Support\Collection;
 use Illuminate\Validation\Validator;
 use Illuminate\View\View;
 use Waterhole\Forms\Field;
-use Waterhole\Models\Channel;
 use Waterhole\Models\Group;
 use Waterhole\Models\Model;
 use Waterhole\Models\Structure;
-use Waterhole\Models\StructureHeading;
 use Waterhole\Permissions\PermissionRepository;
 
 class GroupStructurePermissions extends Field
@@ -77,63 +75,13 @@ class GroupStructurePermissions extends Field
     public function validating(Validator $validator): void
     {
         $validator->addRules(['permissions' => ['array']]);
-
-        $validator->after(function (Validator $validator) {
-            $permissions = $validator->getData()['permissions'] ?? [];
-            $canView = [];
-
-            foreach ($this->structure as $node) {
-                $viewKey = $node->getMorphClass() . ':' . $node->getKey();
-
-                if ($node->content instanceof StructureHeading) {
-                    if ($permissions[$viewKey]['view'] ?? false) {
-                        $validator->errors()->add(
-                            "permissions.$viewKey.view",
-                            __('validation.prohibited', ['attribute' => 'permission']),
-                        );
-                    }
-
-                    continue;
-                }
-
-                $view =
-                    (bool) ($permissions[$viewKey]['view'] ?? false) || $this->inheritsView($node);
-                $parentView = !$node->parent_id || ($canView[$node->parent_id] ?? false);
-
-                if ($view && !$parentView) {
-                    $validator->errors()->add(
-                        "permissions.$viewKey.view",
-                        __('waterhole::cp.group-structure-permission-ancestor-required-message'),
-                    );
-                }
-
-                $canView[$node->getKey()] = $view && $parentView;
-
-                if (!$node->content instanceof Channel) {
-                    continue;
-                }
-
-                $actionKey = $node->content->getMorphClass() . ':' . $node->content->getKey();
-                if (
-                    collect($permissions[$actionKey] ?? [])->except('view')->contains(true)
-                    && !$view
-                ) {
-                    $validator->errors()->add(
-                        "permissions.$actionKey",
-                        __('waterhole::cp.group-structure-permission-ancestor-required-message'),
-                    );
-                }
-            }
-        });
     }
 
     public function saved(FormRequest $request): void
     {
         $this->model->savePermissions($request->validated('permissions'));
-    }
 
-    private function inheritsView(Structure $node): bool
-    {
-        return $this->inheritedGroup && $this->allows($this->inheritedGroup, 'view', $node);
+        // Remove any permissions that a parent cancels out.
+        Structure::pruneHiddenPermissions();
     }
 }

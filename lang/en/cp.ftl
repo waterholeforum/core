@@ -161,7 +161,6 @@ group-rules-remove-after-approval-label = Remove from group after approval
 group-permissions-title = Permissions
 group-global-permissions-title = Global Permissions
 group-structure-permissions-title = Structure Permissions
-group-structure-permission-ancestor-required-message = Grant view permission on every ancestor first.
 permission-parent-required-message = Hidden by { $parent }
 group-permission-suspend-users-label = Allow suspending users
 

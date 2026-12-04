@@ -130,7 +130,7 @@ describe('cp groups', function () {
         ]);
     });
 
-    test('cannot grant structure permissions beneath a restricted parent', function () {
+    test('does not keep structure permissions beneath a restricted parent', function () {
         $group = Group::create(['name' => 'Permissions Group']);
         $parent = Page::factory()->create();
         $child = Channel::factory()->create();
@@ -155,7 +155,7 @@ describe('cp groups', function () {
                     "$structureType:{$childNode->id}" => ['view' => true],
                 ],
             ])
-            ->assertSessionHasErrors("permissions.$structureType:{$childNode->id}.view");
+            ->assertSessionHasNoErrors();
 
         expect($group->permissions()->exists())->toBeFalse();
     });

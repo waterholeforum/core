@@ -206,7 +206,7 @@ describe('cp channels', function () {
         $parent = Page::factory()->create();
         $parent->savePermissions(['group:2' => ['view' => true]]);
 
-        $request = fn(array $permissions) => $this
+        $this
             ->actingAs(cpStructureAdmin())
             ->post(
                 route('waterhole.cp.structure.channels.store', [
@@ -221,20 +221,15 @@ describe('cp channels', function () {
                     'show_similar_posts' => 0,
                     'require_approval_posts' => 0,
                     'require_approval_comments' => 0,
-                    'permissions' => $permissions,
+                    'permissions' => ['group:1' => ['view' => 1], 'group:2' => ['view' => 1]],
                 ],
-            );
-
-        $request(['group:1' => ['view' => 1], 'group:2' => ['view' => 1]])
-            ->assertSessionHasErrors('permissions.group:1.view');
-
-        $request(['group:1' => ['view' => 0], 'group:2' => ['view' => 1]])
+            )
             ->assertSessionHasNoErrors();
 
         $channel = Channel::where('slug', 'child-channel')->firstOrFail();
 
         expect($channel->structure->parent_id)->toBe($parent->structure->id);
-        expect($channel->isPublic())->toBeFalse();
+        expect($channel->structure->permissions()->pluck('recipient_id')->all())->toBe([2]);
     });
 
     test('disable and explain permissions blocked by the parent', function () {
