@@ -21,6 +21,7 @@ export default class extends Controller {
     };
 
     declare readonly postTarget: HTMLElement;
+    declare readonly hasCommentsHeadingTarget: boolean;
     declare readonly commentsHeadingTarget: HTMLElement;
     declare readonly hasCurrentPageTarget: boolean;
     declare readonly currentPageTarget: HTMLElement;
@@ -70,7 +71,9 @@ export default class extends Controller {
     private showPostOnFirstPage = () => {
         if (document.getElementById('page_1')) {
             this.postTarget.hidden = false;
-            this.commentsHeadingTarget.hidden = false;
+            if (this.hasCommentsHeadingTarget) {
+                this.commentsHeadingTarget.hidden = false;
+            }
         }
     };
 
