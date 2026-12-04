@@ -21,7 +21,9 @@ class HomeFeed extends Component
             filters: $filters ?? config('waterhole.forum.post_filters', []),
             layout: resolve($layout ?? config('waterhole.forum.post_layout')),
             scope: function (Builder $query) {
-                $query->withGlobalScope(Ignoring::EXCLUDE_IGNORED_SCOPE, fn($query) => $query->whereNot->ignoring());
+                $query->withGlobalScope(Ignoring::EXCLUDE_IGNORED_SCOPE, fn(
+                    $query,
+                ) => $query->whereNot->ignoring());
                 $query->whereDoesntHave('channel', fn($query) => $query->ignoring());
             },
         );

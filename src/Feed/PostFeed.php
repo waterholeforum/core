@@ -73,7 +73,9 @@ class PostFeed extends Feed
         }
 
         return new self($request, $filters, $layout, function (Builder $query) use ($scope) {
-            $query->withGlobalScope(Trash::EXCLUDE_TRASHED_SCOPE, fn(Builder $query) => $query->withoutTrashed());
+            $query->withGlobalScope(Trash::EXCLUDE_TRASHED_SCOPE, fn(
+                Builder $query,
+            ) => $query->withoutTrashed());
 
             $scope?->__invoke($query);
         });

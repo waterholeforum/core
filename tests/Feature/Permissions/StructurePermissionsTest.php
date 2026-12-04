@@ -36,7 +36,9 @@ describe('gate', function () {
         expect(Gate::forUser(null)->allows('waterhole.channel.view', $channel))->toBeFalse();
     });
 
-    test('clearing ancestor permissions immediately revokes descendant visibility', function ($permissions) {
+    test('clearing ancestor permissions immediately revokes descendant visibility', function (
+        $permissions,
+    ) {
         $parent = Page::factory()->public()->create();
         $channel = Channel::factory()->public()->create();
         $channel->structure->update(['parent_id' => $parent->structure->id]);

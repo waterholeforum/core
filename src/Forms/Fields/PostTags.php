@@ -93,7 +93,9 @@ class PostTags extends Field
     {
         $this->model
             ->tags()
-            ->detach($this->model->tags->filter(fn(Tag $tag) => $this->taxonomies->contains($tag->taxonomy_id)));
+            ->detach($this->model->tags->filter(fn(
+                Tag $tag,
+            ) => $this->taxonomies->contains($tag->taxonomy_id)));
 
         $this->model
             ->tags()
