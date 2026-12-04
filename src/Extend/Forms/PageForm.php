@@ -22,6 +22,7 @@ use Waterhole\Forms\FormSection;
 class PageForm extends ComponentList
 {
     public ComponentList $details;
+    public ComponentList $permissions;
 
     public function __construct()
     {
@@ -43,10 +44,14 @@ class PageForm extends ComponentList
         $this->add(
             fn($model) => new FormSection(
                 __('waterhole::cp.page-permissions-title'),
-                [new Permissions($model), new StructureListing($model)],
+                $this->permissions->components(compact('model')),
                 open: false,
             ),
             'permissions',
         );
+
+        $this->permissions = (new ComponentList())
+            ->add(Permissions::class, 'permissions')
+            ->add(StructureListing::class, 'listing');
     }
 }
