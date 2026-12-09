@@ -15,7 +15,7 @@ input:where(
 ),
 textarea,
 select,
-ui-combobox [data-combobox-control],
+[data-combobox-control],
 .input {
   display: block;
   width: 100%;
