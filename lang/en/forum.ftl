@@ -289,5 +289,7 @@ navigation-title = Forum Navigation
 post-feed-new-activity-button = New Activity
 post-feed-new-activity-heading = New Activity
 post-feed-empty-message = No Posts
+post-feed-filtered-empty-message = No Matching Posts
+post-feed-clear-filters-button = Clear Filters
 post-feed-controls-layout-heading = Display as
 structure-children-label = Sections

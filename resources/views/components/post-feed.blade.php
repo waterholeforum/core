@@ -66,9 +66,21 @@
         @else
             <div class="placeholder">
                 @icon('tabler-messages', ['class' => 'placeholder__icon'])
-                <p class="h4">
-                    {{ __('waterhole::forum.post-feed-empty-message') }}
-                </p>
+                @if ($channel && array_filter(Arr::flatten((array) request('tags'))))
+                    <p class="h4">
+                        {{ __('waterhole::forum.post-feed-filtered-empty-message') }}
+                    </p>
+                    <a
+                        href="{{ request()->fullUrlWithoutQuery(['tags', 'cursor', 'direction']) }}"
+                        class="btn"
+                    >
+                        {{ __('waterhole::forum.post-feed-clear-filters-button') }}
+                    </a>
+                @else
+                    <p class="h4">
+                        {{ __('waterhole::forum.post-feed-empty-message') }}
+                    </p>
+                @endif
             </div>
         @endif
     </div>

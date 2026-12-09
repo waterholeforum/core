@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Waterhole\View\Components;
 
-use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\View\Component;
 use Waterhole\Feed\PostFeed;
@@ -62,13 +61,5 @@ class TagsFilter extends Component
     public function render()
     {
         return $this->view('waterhole::components.tags-filter');
-    }
-
-    public function clearHref(): string
-    {
-        return (
-            url()->current()
-            . ($this->preservedQuery ? '?' . Arr::query($this->preservedQuery) : '')
-        );
     }
 }

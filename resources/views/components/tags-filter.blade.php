@@ -50,7 +50,10 @@
             <button type="submit" class="btn bg-accent">
                 {{ __('waterhole::forum.tags-filter-apply-button') }}
             </button>
-            <a href="{{ $clearHref() }}" class="btn">
+            <a
+                href="{{ request()->fullUrlWithoutQuery(['tags', 'cursor', 'direction']) }}"
+                class="btn"
+            >
                 {{ __('waterhole::forum.tags-filter-clear-button') }}
             </a>
         </div>

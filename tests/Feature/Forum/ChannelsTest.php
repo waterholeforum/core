@@ -169,6 +169,14 @@ describe('channel feeds', function () {
         $matchingB->tags()->attach([$beta->id, $guide->id]);
         $wrongType = Post::factory()->for($channel)->create(['title' => 'Alpha only']);
         $wrongType->tags()->attach($alpha);
+        $child = Channel::factory()->public()->create();
+        $child->structure->update(['parent_id' => $channel->structure->id]);
+        $child->taxonomies()->attach([$topics->id, $types->id]);
+        Post::factory()
+            ->for($child)
+            ->create(['title' => 'Child guide'])
+            ->tags()
+            ->attach([$alpha->id, $guide->id]);
 
         $this
             ->get(route('waterhole.channels.show', [
@@ -181,7 +189,27 @@ describe('channel feeds', function () {
             ->assertOk()
             ->assertSeeText('Alpha guide')
             ->assertSeeText('Beta guide')
+            ->assertSeeText('Child guide')
             ->assertDontSeeText('Alpha only');
+    });
+
+    test('offers to clear filters when none match', function () {
+        $channel = Channel::factory()->public()->create();
+        $topics = Taxonomy::create(['name' => 'Topics']);
+        $topics->savePermissions(['group:1' => ['view' => true]]);
+        $channel->taxonomies()->attach($topics);
+        $alpha = Tag::create(['taxonomy_id' => $topics->id, 'name' => 'Alpha']);
+        Post::factory()->for($channel)->create();
+
+        $this
+            ->get(route('waterhole.channels.show', [
+                'channel' => $channel,
+                'filter' => 'newest',
+                'tags' => [$topics->id => [$alpha->id]],
+            ]))
+            ->assertOk()
+            ->assertSeeText(['No Matching Posts', 'Clear Filters'])
+            ->assertSee('href="' . $channel->url . '?filter=newest"', false);
     });
 
     test('rejects invalid tag filters', function () {

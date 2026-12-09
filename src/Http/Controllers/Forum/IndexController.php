@@ -41,7 +41,7 @@ class IndexController extends Controller
     {
         $selections = $request->query('tags', []);
 
-        if ($selections === []) {
+        if (!$selections) {
             return;
         }
 
