@@ -43,6 +43,8 @@ describe('create post', function () {
             'parent_id' => $parent->structure->id,
             'is_listed' => true,
         ]);
+        $unlisted = Channel::factory()->public()->create();
+        $unlisted->structure->update(['is_listed' => false]);
 
         $this
             ->actingAs(User::factory()->create())
@@ -51,6 +53,7 @@ describe('create post', function () {
             ->assertSeeInOrder(['Support', 'Products', 'Questions'])
             ->assertDontSee('value="' . $parent->id . '"', false)
             ->assertSee('value="' . $child->id . '"', false)
+            ->assertSee('value="' . $unlisted->id . '"', false)
             ->assertDontSee('name="title"', false);
     });
 

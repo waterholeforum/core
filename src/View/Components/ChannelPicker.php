@@ -39,7 +39,6 @@ class ChannelPicker extends Component
         }
 
         $nodes = Structure::tree()
-            ->listed()
             ->whereIn('content_type', $types)
             ->with('content')
             ->inSiblingOrder()
