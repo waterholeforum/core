@@ -46,6 +46,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Hide the empty reactions bar from users who can't react
 - Stop sending notifications about content the recipient can no longer view
 
+## [0.7.4] - 2026-12-09
+
+### Security
+
+- Fix search matching and showing excerpts of deleted and unapproved comments
+- Fix opening a notification marking other users' grouped notifications as read ([#117](https://github.com/waterholeforum/core/issues/117) by @carfeii)
+- Fix uploaded SVGs being able to run scripts on servers that detect them as `image/svg`
+
+### Fixed
+
+- Fix errors in search and notifications on PostgreSQL ([#113](https://github.com/waterholeforum/core/pull/113) by @efast1568)
+- Fix comment relevance being scored against the post body in full-text search ([#113](https://github.com/waterholeforum/core/pull/113) by @efast1568)
+- Fix full-text search results not always being sorted by relevance
+- Fix search being case-sensitive on PostgreSQL when full-text search is unavailable
+- Fix posts appearing more than once in search results when full-text search is unavailable
+- Fix search results showing the post body instead of the matching comment on PostgreSQL
+- Fix search results repeating or skipping posts between pages
+- Fix untitled posts ranking above more relevant results in full-text search on PostgreSQL
+- Fix full-text search excerpts changing between page loads when comments are equally relevant
+- Fix `%` and `_` acting as wildcards in search, mentions, and user lookups
+- Fix quoted names never matching in the CP user search
+- Fix failed uploads leaving extra blank lines in the composer
+- Fix uploads with the same file name sometimes swapping places in the composer
+- Fix uploads with brackets or other Markdown characters in their file name breaking the link
+- Fix following and ignoring channels on PostgreSQL
+- Fix number formatting error on PHP 8.5 ([#114](https://github.com/waterholeforum/core/pull/114) by @efast1568)
+- Fix new post notification emails showing the post body as escaped HTML
+- Fix JavaScript error when navigating to a post with no comments ([#116](https://github.com/waterholeforum/core/pull/116) by @efast1568)
+
 ## [0.7.3] - 2026-11-10
 
 ### Security
@@ -563,7 +592,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Initial release.
 
-[Unreleased]: https://github.com/waterholeforum/core/compare/v0.7.3...HEAD
+[Unreleased]: https://github.com/waterholeforum/core/compare/v0.7.4...HEAD
+[0.7.4]: https://github.com/waterholeforum/core/compare/v0.7.3...v0.7.4
 [0.7.3]: https://github.com/waterholeforum/core/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/waterholeforum/core/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/waterholeforum/core/compare/v0.7.0...v0.7.1

@@ -12,7 +12,7 @@ use Waterhole\Permissions\PermissionRepository;
 
 abstract class Waterhole
 {
-    public const VERSION = '0.7.3';
+    public const VERSION = '0.7.4';
 
     public static function version(): string
     {
