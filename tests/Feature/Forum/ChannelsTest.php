@@ -76,7 +76,11 @@ describe('channel feeds', function () {
             ->get($parent->url)
             ->assertOk()
             ->assertSeeText(['Parent post', 'Child post'])
-            ->assertDontSeeText('Hidden post');
+            ->assertDontSeeText('Hidden post')
+            ->assertSee(
+                'data-post-feed-channels-value="' . e(json_encode([$parent->id, $child->id])) . '"',
+                false,
+            );
 
         $this
             ->get(route('waterhole.rss.channel', ['channel' => $parent]))

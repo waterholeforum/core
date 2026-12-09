@@ -191,7 +191,6 @@ class Channel extends Model
             $this->id,
             ...$this->structure
                 ->descendants()
-                ->withoutGlobalScopes()
                 ->where('content_type', $this->getMorphClass())
                 ->pluck('content_id'),
         ]);
