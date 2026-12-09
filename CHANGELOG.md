@@ -76,7 +76,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix notification popups missing notification type data ([#110](https://github.com/waterholeforum/core/issues/110))
 - Fix crash when loading reaction counts on MariaDB ([#106](https://github.com/waterholeforum/core/issues/106))
 - Support mention suggestions for multiword names ([#74](https://github.com/waterholeforum/core/issues/74))
-- Fix mention previews
+- Fix mention previews showing "Deleted User" ([#102](https://github.com/waterholeforum/core/issues/102))
 - Fix `LikeSearchEngine` queries failing on MySQL when sorting results
 - Fix composer height on constrained viewports
 
