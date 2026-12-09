@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - Remove the `PostFeedChannel` component and the `channel` item from the `PostFeed` extender's `header` list; channel and page headers are now rendered by `StructureHeader` on the index page
     - Replace the `ChannelName`, `ChannelDescription`, and `PageName` form fields with `StructureName` and `StructureDescription`
     - `PostFeedPinned` no longer accepts a `feed` argument
+- **Frontend:**
+    - `Waterhole.fetch` is now a Ky 2 instance; update extension code that relies on Ky 1 behavior
+    - `Waterhole.fetchError` now receives the parsed error data as a second argument and returns a promise
+    - Remove the unused `ui-accordion` and `ui-disclosure` custom elements
 
 ### Added
 
@@ -28,10 +32,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Pinned posts now show a Pinned badge
 - Filter posts by Answered or Unanswered in channels with answers enabled
 - Filter post feeds by tag, and change a post's tags with the Edit Tags action
+- Offer to clear filters when a filtered feed has no matching posts
 
 ### Changed
 
 - Choose whether a structure item is listed from its edit form
+- Pinned posts are no longer repeated in the feed below them
 
 ### Fixed
 
