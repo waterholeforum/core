@@ -13,26 +13,32 @@ class FullTextSearchEngine extends DatabaseSearchEngine
 {
     protected function matching(string $q, array $in): Builder
     {
-        $query = Post::where(function (Builder $query) use ($in, $q) {
+        $terms = $this->terms($q);
+        $options = $this->isPgsql() ? ['mode' => 'raw'] : [];
+
+        $query = Post::where(function (Builder $query) use ($in, $terms, $options) {
             if (in_array('title', $in)) {
-                $query->orWhereFullText('posts.title', $q);
+                $query->orWhereFullText('posts.title', $terms, $options);
             }
             if (in_array('body', $in)) {
-                $query->orWhereFullText('posts.body', $q);
+                $query->orWhereFullText('posts.body', $terms, $options);
             }
             if (in_array('comments', $in)) {
-                $query->orWhereFullText('comments.body', $q);
+                $query->orWhereFullText('comments.body', $terms, $options);
             }
         });
 
-        // Only join comments that are visible to the user, so that hidden
-        // comments can't be found or shown as snippets.
+        // Only join searchable comments, so that hidden comments can't be found
+        // or shown as snippets.
         if (in_array('comments', $in)) {
             $query->leftJoin('comments', fn($join) => $join->on(
                 'comments.post_id',
                 '=',
                 'posts.id',
-            )->whereIn('comments.id', Comment::select('comments.id')));
+            )->whereIn(
+                'comments.id',
+                Comment::withoutGlobalScope('visible')->select('comments.id')->searchable(),
+            ));
         }
 
         return $query;
@@ -41,17 +47,18 @@ class FullTextSearchEngine extends DatabaseSearchEngine
     protected function rows(Builder $query, string $q, array $in): QueryBuilder
     {
         $grammar = $query->getGrammar();
+        $terms = $this->terms($q);
 
         if (in_array('title', $in)) {
             $sql = $this->scoreSql($grammar->wrap('posts.title'));
-            $query->selectRaw("$sql * 10 as tscore", [$q]);
+            $query->selectRaw("$sql * 10 as tscore", [$terms]);
         } else {
             $query->selectRaw('0 as tscore');
         }
 
         if (in_array('body', $in)) {
             $sql = $this->scoreSql($grammar->wrap('posts.body'));
-            $query->selectRaw("$sql as pscore", [$q]);
+            $query->selectRaw("$sql as pscore", [$terms]);
         } else {
             $query->selectRaw('0 as pscore');
         }
@@ -66,9 +73,9 @@ class FullTextSearchEngine extends DatabaseSearchEngine
                 ->addSelect('comments.body as comment_body')
                 ->selectRaw(
                     "ROW_NUMBER() OVER (PARTITION BY $postId ORDER BY $sql DESC, $commentId) as r",
-                    [$q],
+                    [$terms],
                 )
-                ->selectRaw("$sql as cscore", [$q]);
+                ->selectRaw("$sql as cscore", [$terms]);
         } else {
             $query->selectRaw('0 as cscore')->selectRaw('1 as r');
         }
@@ -104,6 +111,22 @@ class FullTextSearchEngine extends DatabaseSearchEngine
         return null;
     }
 
+    /**
+     * Get the query to match against. MySQL's natural language mode already
+     * matches any of the words and ranks posts that match more of them
+     * higher; on PostgreSQL, build a query that does the same.
+     */
+    private function terms(string $q): string
+    {
+        if (!$this->isPgsql()) {
+            return $q;
+        }
+
+        preg_match_all('/[\p{L}\p{M}\p{N}]+/u', $q, $words);
+
+        return implode(' | ', $words[0]);
+    }
+
     private function scoreSql(string $column): string
     {
         if (!$this->isPgsql()) {
@@ -123,6 +146,6 @@ class FullTextSearchEngine extends DatabaseSearchEngine
 
         // Untitled posts and the left join's missing comments score NULL,
         // which would otherwise sort first on PostgreSQL.
-        return "COALESCE(ts_rank(to_tsvector('$dictionary', $column), plainto_tsquery('$dictionary', ?)), 0)";
+        return "COALESCE(ts_rank(to_tsvector('$dictionary', $column), to_tsquery('$dictionary', ?)), 0)";
     }
 }

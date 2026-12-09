@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Waterhole\Models\Concerns;
 
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Notification;
 use Waterhole\Models\Channel;
@@ -61,6 +62,18 @@ trait Approvable
     public function isApproved(): bool
     {
         return $this->is_approved;
+    }
+
+    /**
+     * Limit the query to content that search engines may index: approved and
+     * not deleted, the same for everyone.
+     *
+     * @param Builder<static> $query
+     */
+    #[Scope]
+    protected function searchable(Builder $query): void
+    {
+        $query->where($query->qualifyColumn('is_approved'), true)->withoutTrashed();
     }
 
     protected function applyApprovalVisibility(

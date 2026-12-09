@@ -27,7 +27,7 @@ class SearchController extends Controller
 
     public function __invoke(Request $request, Searcher $searcher)
     {
-        if (!($q = $request->input('q'))) {
+        if (!($q = trim((string) $request->input('q')))) {
             return view('waterhole::forum.search');
         }
 

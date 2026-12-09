@@ -37,9 +37,7 @@ class PostFeed extends Feed
             $scope($query);
         }
 
-        foreach (resolve(PostFeedQuery::class)->values() as $scope) {
-            $scope($query);
-        }
+        resolve(PostFeedQuery::class)->apply($query);
 
         $this->layout->scope($query);
 

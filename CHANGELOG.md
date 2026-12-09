@@ -23,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - `Waterhole.fetch` is now a Ky 2 instance; update extension code that relies on Ky 1 behavior
     - `Waterhole.fetchError` now receives the parsed error data as a second argument and returns a promise
     - Remove the unused `ui-accordion` and `ui-disclosure` custom elements
+- **Search:**
+    - `EngineInterface::search()` gains a `bool $counts = true` parameter; custom search engines must add it, and may skip computing `total` and `channelHits` when it is `false`
+    - Search engines should return the same results regardless of who is searching, covering only posts and comments in the new `searchable()` scope. `Searcher` passes the channels the user can see as `channelIds` and applies other visibility rules to the results
 
 ### Added
 
@@ -36,6 +39,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Search no longer finds posts and comments that are awaiting approval or deleted
+- Search on PostgreSQL and SQLite now finds posts matching any of the search words, ranking those that match more of them higher
 - Choose whether a structure item is listed from its edit form
 - Pinned posts are no longer repeated in the feed below them
 

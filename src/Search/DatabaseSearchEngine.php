@@ -17,8 +17,12 @@ use function Waterhole\remove_formatting;
  */
 abstract class DatabaseSearchEngine implements EngineInterface
 {
+    protected const TITLE_WEIGHT = 10;
+
     /**
      * Build a query for the posts that match the search query.
+     *
+     * @return Builder<Post>
      */
     abstract protected function matching(string $q, array $in): Builder;
 
@@ -65,36 +69,37 @@ abstract class DatabaseSearchEngine implements EngineInterface
         ?string $sort = null,
         array $channelIds = [],
         array $in = ['title', 'body', 'comments'],
+        bool $counts = true,
     ): Results {
-        $query = $this->matching($q, $in);
+        // Search the same content regardless of who is searching, like an
+        // external index would. Callers limit results to the channels the
+        // user can see, and apply any other visibility rules afterwards.
+        $query = $this->matching($q, $in)->withoutGlobalScope('visible')->searchable();
 
         // Get a breakdown of each channel and how many hits were found within
         // them. Even if we're filtering by certain channels, we still report
         // the number of hits in all channels so that they can be displayed
-        // in the sidebar.
-        $channels = Channel::query()
-            ->select('id')
-            ->selectSub(
-                $query
-                    ->clone()
-                    // Joins can return a post more than once.
-                    ->selectRaw(
-                        $query->getQuery()->joins
-                            ? 'count(distinct ' . $query->getGrammar()->wrap('posts.id') . ')'
-                            : 'count(*)',
-                    )
-                    ->whereColumn('posts.channel_id', 'channels.id'),
-                'hits',
-            )
-            ->get();
+        // in the sidebar. Like the hits, these ignore who is searching.
+        $channels = $counts
+            ? Channel::withoutGlobalScope('visible')
+                ->select('id')
+                ->selectSub(
+                    $query
+                        ->clone()
+                        // Joins can return a post more than once.
+                        ->selectRaw(
+                            $query->getQuery()->joins
+                                ? 'count(distinct ' . $query->getGrammar()->wrap('posts.id') . ')'
+                                : 'count(*)',
+                        )
+                        ->whereColumn('posts.channel_id', 'channels.id'),
+                    'hits',
+                )
+                ->get()
+            : null;
 
-        // Rather than running an additional COUNT query to get the total number
-        // of search results, we can sum together the channel breakdown numbers.
         if ($channelIds) {
-            $query->whereIn('channel_id', $channelIds);
-            $total = $channels->find($channelIds)->sum('hits');
-        } else {
-            $total = $channels->sum('hits');
+            $query->whereIntegerInRaw('posts.channel_id', $channelIds);
         }
 
         $rows = $this->rows(
@@ -141,9 +146,11 @@ abstract class DatabaseSearchEngine implements EngineInterface
 
         return new Results(
             hits: $hits->all(),
-            total: $total,
-            exhaustiveTotal: true,
-            channelHits: $channels->pluck('hits', 'id')->toArray(),
+            // Rather than running an additional COUNT query to get the total number
+            // of search results, we can sum together the channel breakdown numbers.
+            total: ($channelIds ? $channels?->find($channelIds) : $channels)?->sum('hits'),
+            exhaustiveTotal: $counts,
+            channelHits: $channels?->pluck('hits', 'id')->all() ?? [],
             error: $this->error($q),
         );
     }

@@ -39,4 +39,19 @@ class PostFeedQuery extends Set
             }
         });
     }
+
+    /**
+     * Apply the callbacks to a post query.
+     *
+     * @param Builder<Post> $query
+     * @return Builder<Post>
+     */
+    public function apply(Builder $query): Builder
+    {
+        foreach ($this->values() as $scope) {
+            $scope($query);
+        }
+
+        return $query;
+    }
 }

@@ -8,7 +8,9 @@ use Waterhole\Extend;
 use Waterhole\Models\Channel;
 use Waterhole\Models\Comment;
 use Waterhole\Models\Post;
+use Waterhole\Models\User;
 use Waterhole\Search\LikeSearchEngine;
+use Waterhole\Search\Searcher;
 
 uses(RefreshDatabase::class);
 
@@ -31,6 +33,51 @@ describe('search interface', function () {
             ->assertSeeText('Waterhole search term')
             ->assertDontSeeText('Other post');
     })->with(['without channel filter' => '', 'empty channel filter' => '&channels=']);
+
+    test('search matches any word, ranking posts that match more words first', function () {
+        configureSearchEngine(LikeSearchEngine::class);
+
+        $channel = Channel::factory()->public()->create();
+
+        Post::factory()->for($channel)->create(['title' => 'Reset password']);
+        Post::factory()->for($channel)->create(['title' => 'Reset password on mobile']);
+        Post::factory()->for($channel)->create(['title' => 'Mobile layout']);
+        Post::factory()->for($channel)->create(['title' => 'Unrelated']);
+
+        $this
+            ->get('/search?q=' . urlencode('Reset password on mobile?'))
+            ->assertOk()
+            ->assertSeeTextInOrder(['Reset password on mobile', 'Reset password', 'Mobile layout'])
+            ->assertDontSeeText('Unrelated');
+    });
+
+    test('search counts repeated words in different cases once', function () {
+        configureSearchEngine(LikeSearchEngine::class);
+
+        $channel = Channel::factory()->public()->create();
+
+        $laravel = Post::factory()->for($channel)->create(['title' => 'Laravel']);
+        $queue = Post::factory()->for($channel)->create(['title' => 'Queue', 'body' => 'A queue']);
+
+        $results = resolve(Searcher::class)->search(q: 'Laravel laravel queue', limit: 10);
+
+        expect(collect($results->hits)->map->postId->all())->toBe([$queue->id, $laravel->id]);
+    });
+
+    test('search for punctuation only matches it literally', function () {
+        configureSearchEngine(LikeSearchEngine::class);
+
+        $channel = Channel::factory()->public()->create();
+
+        Post::factory()->for($channel)->create(['title' => 'Why?']);
+        Post::factory()->for($channel)->create(['title' => 'Because']);
+
+        $this
+            ->get('/search?q=' . urlencode('?'))
+            ->assertOk()
+            ->assertSeeText('Why?')
+            ->assertDontSeeText('Because');
+    });
 
     test('search lists each post once with its matching comment', function () {
         configureSearchEngine(LikeSearchEngine::class);
@@ -95,20 +142,72 @@ describe('search interface', function () {
             ->assertSeeInOrder(['Top result', 'Latest result']);
     });
 
-    test('search excludes posts in private channels', function () {
+    test('search can skip channel counts', function () {
+        configureSearchEngine(LikeSearchEngine::class);
+
+        $channel = Channel::factory()->public()->create();
+        $otherChannel = Channel::factory()->public()->create();
+        $match = Post::factory()->for($channel)->create(['title' => 'Uncounted search term']);
+        Post::factory()->for($otherChannel)->create(['title' => 'Other uncounted search term']);
+
+        $results = resolve(Searcher::class)->search(
+            q: 'uncounted',
+            limit: 10,
+            channelIds: [$channel->id],
+            counts: false,
+        );
+
+        expect(collect($results->hits)->map->postId->all())->toBe([$match->id]);
+        expect($results->total)->toBeNull();
+        expect($results->channelHits)->toBe([]);
+    });
+
+    test('search leaves out posts awaiting approval or deleted', function () {
+        configureSearchEngine(LikeSearchEngine::class);
+
+        $channel = Channel::factory()->public()->create();
+
+        Post::factory()->for($channel)->create(['title' => 'Approved search term']);
+        Post::factory()->for($channel)->createQuietly([
+            'title' => 'Pending search term',
+            'is_approved' => false,
+        ]);
+        Post::factory()->for($channel)->create([
+            'title' => 'Deleted search term',
+            'deleted_at' => now(),
+        ]);
+
+        $this
+            ->actingAs(User::factory()->admin()->create())
+            ->get('/search?q=term')
+            ->assertOk()
+            ->assertSeeText('Approved search term')
+            ->assertDontSeeText('Pending search term')
+            ->assertDontSeeText('Deleted search term');
+    });
+
+    test('search excludes posts in private channels without leaving pages short', function () {
         configureSearchEngine(LikeSearchEngine::class);
 
         $publicChannel = Channel::factory()->public()->create();
         $privateChannel = Channel::factory()->create();
 
-        Post::factory()->for($publicChannel)->create(['title' => 'Waterhole search term']);
+        $visible = Post::factory()->for($publicChannel)->create([
+            'title' => 'Waterhole search term',
+        ]);
         Post::factory()->for($privateChannel)->create(['title' => 'Hidden search term']);
 
         $this
             ->get('/search?q=term')
             ->assertOk()
             ->assertSeeText('Waterhole search term')
-            ->assertDontSeeText('Hidden search term');
+            ->assertDontSeeText('Hidden search term')
+            ->assertDontSeeText($privateChannel->name);
+
+        $results = resolve(Searcher::class)->search(q: 'term', limit: 1);
+
+        expect(collect($results->hits)->map->postId->all())->toBe([$visible->id]);
+        expect($results->total)->toBe(1);
     });
 
     test('search respects feed query scopes', function () {
@@ -146,7 +245,7 @@ describe('search interface', function () {
         $this->get('/search')->assertNotFound();
     });
 
-    test('search ignores comments hidden from the user', function () {
+    test('search ignores comments awaiting approval or deleted', function () {
         configureSearchEngine(LikeSearchEngine::class);
 
         $post = Post::factory()->for(Channel::factory()->public())->create([
@@ -162,6 +261,10 @@ describe('search interface', function () {
             'deleted_at' => now(),
         ]);
 
-        $this->get('/search?q=waterhole')->assertOk()->assertDontSeeText('Visible post');
+        $this
+            ->actingAs(User::factory()->admin()->create())
+            ->get('/search?q=waterhole')
+            ->assertOk()
+            ->assertDontSeeText('Visible post');
     });
 });

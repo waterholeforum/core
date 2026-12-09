@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Waterhole\Search;
 
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Auth;
 use Waterhole\Extend\Query\PostFeedQuery;
+use Waterhole\Models\Channel;
 use Waterhole\Models\Post;
 
 class Searcher
@@ -20,7 +23,20 @@ class Searcher
         ?string $sort = null,
         array $channelIds = [],
         array $in = ['title', 'body', 'comments'],
+        bool $counts = true,
     ): Results {
+        // Every engine can filter by channel ID, so apply channel permissions
+        // before the engine counts and paginates matches.
+        if (!is_null($permitted = Channel::allPermitted(Auth::user()))) {
+            $channelIds = $channelIds
+                ? array_values(array_intersect($channelIds, $permitted))
+                : $permitted;
+
+            if (!$channelIds) {
+                return new Results(hits: [], total: 0, exhaustiveTotal: true);
+            }
+        }
+
         $results = $this->engine->search(
             q: $q,
             limit: $limit,
@@ -28,18 +44,18 @@ class Searcher
             sort: $sort,
             channelIds: $channelIds,
             in: $in,
+            counts: $counts,
         );
 
-        // The engine has given us a Results object with an array of Hits,
-        // each of which contain a post ID and highlighted title/body text. So
-        // we still need to retrieve and set the Post model for each hit.
-        $query = Post::whereIn('id', collect($results->hits)->map->postId);
-
-        foreach (resolve(PostFeedQuery::class)->values() as $scope) {
-            $scope($query);
+        if (!is_null($permitted)) {
+            $results->channelHits = Arr::only($results->channelHits, $permitted);
         }
 
-        $postsById = $query->get()->keyBy('id');
+        // Engines can't apply visibility rules beyond channels (see EngineInterface).
+        $postsById = resolve(PostFeedQuery::class)
+            ->apply(Post::searchable()->whereIn('id', collect($results->hits)->map->postId))
+            ->get()
+            ->keyBy('id');
 
         foreach ($results->hits as $k => $hit) {
             if ($hit->post = $postsById[$hit->postId] ?? null) {

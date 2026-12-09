@@ -33,6 +33,7 @@ class PostTitle extends Field
                 limit: 3,
                 channelIds: [$model->channel_id],
                 in: ['title', 'body'],
+                counts: false,
             );
         }
     }

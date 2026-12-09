@@ -7,6 +7,7 @@ use Waterhole\Database\Seeders\GroupsSeeder;
 use Waterhole\Models\Channel;
 use Waterhole\Models\Comment;
 use Waterhole\Models\Post;
+use Waterhole\Models\User;
 use Waterhole\Search\FullTextSearchEngine;
 
 // MySQL's full-text indexes only see committed rows, so truncate the database
@@ -56,7 +57,19 @@ describe('full-text search', function () {
             ->assertDontSeeText('Filler');
     });
 
-    test('search ignores comments hidden from the user', function () {
+    test('search matches any word, ranking posts that match more words first', function () {
+        Post::factory()->for($this->channel)->create(['title' => 'Reset password']);
+        Post::factory()->for($this->channel)->create(['title' => 'Reset password mobile']);
+        Post::factory()->for($this->channel)->create(['title' => 'Mobile layout']);
+
+        $this
+            ->get('/search?q=' . urlencode('reset password mobile'))
+            ->assertOk()
+            ->assertSeeTextInOrder(['Reset password mobile', 'Reset password', 'Mobile layout'])
+            ->assertDontSeeText('Filler');
+    });
+
+    test('search ignores comments awaiting approval or deleted, even for admins', function () {
         $post = Post::factory()->for($this->channel)->create(['title' => 'Visible post']);
 
         // MySQL ignores words that appear in every row, so add a comment that doesn't match.
@@ -70,6 +83,10 @@ describe('full-text search', function () {
             'deleted_at' => now(),
         ]);
 
-        $this->get('/search?q=waterhole')->assertOk()->assertDontSeeText('Visible post');
+        $this
+            ->actingAs(User::factory()->admin()->create())
+            ->get('/search?q=waterhole')
+            ->assertOk()
+            ->assertDontSeeText('Visible post');
     });
 });
