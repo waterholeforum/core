@@ -179,7 +179,8 @@ class Channel extends Model
     }
 
     /**
-     * Get the IDs of the channels whose posts appear in this channel's feed.
+     * Get the IDs of the channels whose posts appear in this channel's feed,
+     * excluding sub-channels the current user is ignoring (by choice or default).
      */
     public function feedChannelIds(): array
     {
@@ -189,10 +190,16 @@ class Channel extends Model
 
         return once(fn() => [
             $this->id,
-            ...$this->structure
-                ->descendants()
-                ->where('content_type', $this->getMorphClass())
-                ->pluck('content_id'),
+            ...self::query()
+                ->whereIn(
+                    'channels.id',
+                    $this->structure
+                        ->descendants()
+                        ->where('content_type', $this->getMorphClass())
+                        ->select('content_id'),
+                )
+                ->whereNotIn('channels.id', self::query()->ignoring()->select('channels.id'))
+                ->pluck('id'),
         ]);
     }
 

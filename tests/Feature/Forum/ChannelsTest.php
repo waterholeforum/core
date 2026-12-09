@@ -121,6 +121,17 @@ describe('channel feeds', function () {
         $this->get($parent->url)->assertSee(['post-feed__pinned', 'Global pin'], false);
     });
 
+    test('channel feed hides posts from ignored sub-channels', function () {
+        $parent = Channel::factory()->public()->create();
+        $child = Channel::factory()->public()->create();
+        $child->structure->update(['parent_id' => $parent->structure->id]);
+        Post::factory()->for($child)->create(['title' => 'Child post']);
+        $this->actingAs($user = User::factory()->create());
+        $child->loadUserState($user)->ignore();
+
+        $this->get($parent->url)->assertOk()->assertDontSeeText('Child post');
+    });
+
     test('channel feed honors configured filters', function () {
         $channel = Channel::factory()->public()->create();
         $channel->update(['filters' => [Oldest::class]]);
