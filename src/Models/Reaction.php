@@ -59,4 +59,9 @@ class Reaction extends Model
     {
         return $this->morphTo();
     }
+
+    public function isVisibleTo(?User $user): bool
+    {
+        return (bool) $this->content?->isVisibleTo($user);
+    }
 }

@@ -40,10 +40,19 @@ abstract class Notification extends BaseNotification implements ShouldQueue
 
     /**
      * Determine whether the notification should be sent to this user.
+     *
+     * Access is checked at delivery, so users who can no longer view the
+     * content are skipped. Subclasses that override this should call parent.
      */
     public function shouldSend($notifiable): bool
     {
-        return true;
+        $content = $this->content();
+
+        return (
+            !$content
+            || !method_exists($content, 'isVisibleTo')
+            || $content->isVisibleTo($notifiable instanceof User ? $notifiable : null)
+        );
     }
 
     /**

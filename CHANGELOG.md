@@ -38,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix mentions and images making user bios, channel descriptions, and link descriptions render blank
 - Fix license checks ignoring the license server's `Retry-After` header
 - Hide the empty reactions bar from users who can't react
+- Stop sending notifications about content the recipient can no longer view
 
 ## [0.7.3] - 2026-11-10
 

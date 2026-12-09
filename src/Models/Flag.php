@@ -72,6 +72,11 @@ class Flag extends Model
         return $this->morphTo();
     }
 
+    public function isVisibleTo(?User $user): bool
+    {
+        return $this->newQuery()->visible($user)->whereKey($this->getKey())->exists();
+    }
+
     /**
      * @return BelongsTo<User, $this>
      */

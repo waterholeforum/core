@@ -25,6 +25,12 @@ class ContentRemoved extends Notification
         return ['database'];
     }
 
+    public function shouldSend($notifiable): bool
+    {
+        // Authors are always told about their own content.
+        return true;
+    }
+
     public function content(): Model
     {
         return $this->subject;

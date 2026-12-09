@@ -27,6 +27,7 @@ class Mention extends Notification
         return (
             !$this->post->ignoredBy->contains($notifiable)
             && !$this->post->channel->ignoredBy->contains($notifiable)
+            && parent::shouldSend($notifiable)
         );
     }
 

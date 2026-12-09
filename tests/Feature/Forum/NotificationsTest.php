@@ -48,6 +48,19 @@ describe('notification types', function () {
         NotificationFacade::assertSentTo($recipient, NewPost::class);
     });
 
+    test('skips followers who can no longer view the content', function () {
+        $channel = Channel::factory()->public()->create();
+        $recipient = User::factory()->create();
+
+        $this->actingAs($recipient);
+        $channel->loadUserState($recipient)->follow();
+        $channel->savePermissions([]);
+
+        Post::factory()->for($channel)->create(['is_approved' => true]);
+
+        NotificationFacade::assertNotSentTo($recipient, NewPost::class);
+    });
+
     test('creates notification for reply', function () {
         $channel = Channel::factory()->public()->create();
         $recipient = User::factory()->create();
