@@ -6,6 +6,7 @@
     ],
     "license": "proprietary",
     "require": {
+        "php": "^8.3",
         "ext-json": "*",
         "composer-runtime-api": "^2.0",
         "hotwired-laravel/turbo-laravel": "^2.6",
@@ -14,7 +15,7 @@
         "jrmajor/fluent": "^1.0.1",
         "kirschbaum-development/eloquent-power-joins": "^4.2",
         "laminas/laminas-feed": "^2.20",
-        "laravel/framework": "^12.7|^13.0",
+        "laravel/framework": "^12.74|^13.0",
         "laravel/sanctum": "^4.0",
         "laravel/socialite": "^v5.10.0",
         "livewire/blaze": "^1.0",

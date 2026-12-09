@@ -1,0 +1,3 @@
+overrides:
+  # engine.io-client pins ws ~8.21; ws is only used outside the browser
+  ws: ^8.23.0

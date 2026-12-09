@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### ⚠️ Breaking Changes
 
-- **Requirements:** Require Laravel 12 or later
+- **Requirements:** Require PHP 8.3 and Laravel 12.74 or later
 - **Permissions:**
     - Replace `Waterhole\Models\PermissionCollection` with `Waterhole\Permissions\PermissionRepository`, which `Waterhole::permissions()` now returns
     - Store `view` permissions for channels, pages, and links on their `Structure` node instead of the content model; use `permissionScope($ability)` to find where an ability is stored
