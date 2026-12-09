@@ -10,6 +10,9 @@ use Waterhole\Models\Comment;
 use Waterhole\Models\Model;
 use Waterhole\Models\User;
 
+/**
+ * @extends Action<Comment>
+ */
 class RemoveComment extends Action
 {
     use RemovesContent;

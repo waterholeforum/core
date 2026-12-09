@@ -31,6 +31,9 @@ class ReactionType extends Model
         });
     }
 
+    /**
+     * @return BelongsTo<ReactionSet, $this>
+     */
     public function reactionSet(): BelongsTo
     {
         return $this->belongsTo(ReactionSet::class);

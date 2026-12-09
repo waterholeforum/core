@@ -14,6 +14,10 @@ use Waterhole\Models\User;
  * This action applies to any model that has a URL attribute. It is a link to
  * the model's URL, progressively enhanced via Stimulus to copy the link to
  * the clipboard instead of navigating there.
+ *
+ * @template TModel of Model
+ *
+ * @extends Link<TModel>
  */
 class CopyLink extends Link
 {
@@ -49,6 +53,6 @@ class CopyLink extends Link
 
     public function url(Model $model): string
     {
-        return $model->url;
+        return $model->getAttribute('url');
     }
 }

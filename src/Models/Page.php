@@ -18,6 +18,7 @@ use Waterhole\Models\Concerns\Structurable;
  * @property string $name
  * @property string $slug
  * @property ?string $description
+ * @property-read ?string $description_text
  * @property string $url
  * @property string $edit_url
  */

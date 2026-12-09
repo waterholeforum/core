@@ -4,20 +4,24 @@ declare(strict_types=1);
 
 namespace Waterhole\Extend\Query;
 
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Waterhole\Extend\Support\Set;
+use Waterhole\Models\Post;
 
 /**
  * Base post feed query callbacks.
  *
  * Use this extender to eager load relations or constrain feed results globally.
+ *
+ * @extends Set<Closure(Builder<Post>): void>
  */
 class PostFeedQuery extends Set
 {
     public function __construct()
     {
-        $this->add(function (Builder $query) {
+        $this->add(function ($query) {
             $query->with([
                 'user.groups',
                 'channel.postsReactionSet.reactionTypes',

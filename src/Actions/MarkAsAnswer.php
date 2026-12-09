@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace Waterhole\Actions;
 
 use Illuminate\Support\Collection;
+use Waterhole\Models\Comment;
 use Waterhole\Models\Model;
 use Waterhole\Models\User;
 
+/**
+ * @extends Action<Comment>
+ */
 class MarkAsAnswer extends Action
 {
     public function authorize(?User $user, Model $model): bool

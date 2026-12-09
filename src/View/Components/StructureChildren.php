@@ -17,6 +17,7 @@ class StructureChildren extends Component
     {
         $children = $parent->children()->listed()->with('content')->inSiblingOrder()->get();
 
+        /** @var Collection<int, array{heading: ?StructureHeading, items: Collection<int, Structure>}> $groups */
         $groups = collect([
             ['heading' => null, 'items' => collect()],
         ]);

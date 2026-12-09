@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Waterhole\Filters;
 
 use Illuminate\Database\Eloquent\Builder;
+use Waterhole\Models\Post;
 
 /**
  * A filter that shows items that the user is following, with the most recently
  * followed at the top.
+ *
+ * @extends Filter<Post>
  */
 class Following extends Filter
 {

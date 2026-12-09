@@ -136,7 +136,7 @@ class PostController extends Controller
         // purposes, such as selecting a different channel.
         if (!$request->input('commit')) {
             $this->savePostDraft($user, array_replace(
-                $user->drafts()->first()?->payload ?? [],
+                $user->drafts()->first()->payload ?? [],
                 $request->all(),
             ));
 

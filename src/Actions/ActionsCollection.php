@@ -85,6 +85,9 @@ class ActionsCollection extends LazyCollection
         return new static($source, $this->renderable);
     }
 
+    /**
+     * @param static $collection
+     */
     private function setRenderable(self $collection): static
     {
         $collection->renderable = $this->renderable;

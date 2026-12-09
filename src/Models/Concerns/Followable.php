@@ -17,13 +17,15 @@ use Waterhole\Models\User;
  * model must have user state (see `HasUserState`) with `notification` and
  * `followed_at` columns to store this state.
  *
- * @property-read \Illuminate\Database\Eloquent\Collection $followedBy
- * @property-read \Illuminate\Database\Eloquent\Collection $ignoredBy
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, User> $followedBy
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, User> $ignoredBy
  */
 trait Followable
 {
     /**
      * Relationship with all users who are following this model.
+     *
+     * @return BelongsToMany<User, $this>
      */
     public function followedBy(): BelongsToMany
     {
@@ -32,6 +34,8 @@ trait Followable
 
     /**
      * Relationship with all users who are ignoring this model.
+     *
+     * @return BelongsToMany<User, $this>
      */
     public function ignoredBy(): BelongsToMany
     {
@@ -40,6 +44,8 @@ trait Followable
 
     /**
      * Find only models that the current user is following.
+     *
+     * @param Builder<self> $query
      */
     #[Scope]
     protected function following(Builder $query): void
@@ -49,6 +55,8 @@ trait Followable
 
     /**
      * Find only models that the current user is ignoring.
+     *
+     * @param Builder<self> $query
      */
     #[Scope]
     protected function ignoring(Builder $query): void

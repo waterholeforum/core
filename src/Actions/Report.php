@@ -7,9 +7,14 @@ namespace Waterhole\Actions;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
+use Waterhole\Models\Comment;
 use Waterhole\Models\Model;
+use Waterhole\Models\Post;
 use Waterhole\Models\User;
 
+/**
+ * @extends Action<Post|Comment>
+ */
 class Report extends Action
 {
     public bool $confirm = true;

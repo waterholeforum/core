@@ -7,9 +7,12 @@ namespace Waterhole\Filters;
 use Illuminate\Database\Eloquent\Builder;
 use Waterhole\Models\Channel;
 use Waterhole\Models\Comment;
+use Waterhole\Models\Post;
 
 /**
  * A filter that shows posts with the most recently created answers first.
+ *
+ * @extends Filter<Post>
  */
 class Answered extends Filter
 {

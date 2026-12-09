@@ -12,6 +12,9 @@ use Waterhole\Models\Channel;
 use Waterhole\Models\Model;
 use Waterhole\Models\User;
 
+/**
+ * @extends Action<Channel>
+ */
 class DeleteChannel extends Action
 {
     public bool $confirm = true;

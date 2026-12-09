@@ -21,7 +21,7 @@ trait Bookmarkable
             $model->bookmarks()->delete();
         };
 
-        if (method_exists(static::class, 'forceDeleting')) {
+        if (static::isSoftDeletable()) {
             static::forceDeleting($deleteBookmarks);
         } else {
             static::deleting($deleteBookmarks);
@@ -30,6 +30,8 @@ trait Bookmarkable
 
     /**
      * Relationship with all bookmarks for this model.
+     *
+     * @return MorphMany<Bookmark, $this>
      */
     public function bookmarks(): MorphMany
     {
@@ -112,7 +114,7 @@ trait Bookmarkable
      */
     public function bookmarkUser(): ?User
     {
-        return method_exists($this, 'user') ? $this->user : null;
+        return $this->getRelationValue('user');
     }
 
     /**

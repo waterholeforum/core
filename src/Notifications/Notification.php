@@ -97,7 +97,8 @@ abstract class Notification extends BaseNotification implements ShouldQueue
         return (new Mailable())
             ->to($to)
             ->subject(html_entity_decode(strip_tags((string) $title), ENT_QUOTES, 'UTF-8'))
-            ->view($markdown->render($view, $data))
+            ->html((string) $markdown->render($view, $data))
+            // @phpstan-ignore argument.type (Laravel sends Htmlable text views as-is)
             ->text($markdown->renderText($view, $data));
     }
 

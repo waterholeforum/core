@@ -31,7 +31,7 @@ class StructureController extends Controller
 
     public function saveOrder(Request $request)
     {
-        $request['order'] = json_decode($request->input('order'), true);
+        $request['order'] = json_decode((string) $request->input('order'), true);
 
         $data = $request->validate([
             'order' => ['array'],

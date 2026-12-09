@@ -66,7 +66,7 @@ class UserController extends Controller
             $sort = array_key_first(self::SORTABLE_COLUMNS);
         }
 
-        $direction = $request->query('direction', self::SORTABLE_COLUMNS[$sort] ?? 'asc');
+        $direction = $request->query('direction', self::SORTABLE_COLUMNS[$sort]);
 
         if (!in_array($direction, ['asc', 'desc'])) {
             $direction = 'asc';

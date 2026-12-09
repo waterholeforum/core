@@ -11,6 +11,9 @@ use Waterhole\Models\User;
 use Waterhole\View\Components\CommentsLocked;
 use Waterhole\View\TurboStream;
 
+/**
+ * @extends Action<Post>
+ */
 class Lock extends Action
 {
     public function appliesTo(Model $model): bool
@@ -20,7 +23,7 @@ class Lock extends Action
 
     public function authorize(?User $user, Model $model): bool
     {
-        return $model instanceof Post && $model->canModerate($user);
+        return $model->canModerate($user);
     }
 
     public function label(Collection $models): string

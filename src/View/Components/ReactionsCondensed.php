@@ -22,8 +22,10 @@ class ReactionsCondensed extends Component
     public function __construct(
         public Model $model,
     ) {
+        // @phpstan-ignore method.notFound (any model using Reactable)
         $this->reactionSet = $model->reactionSet();
         $this->reactionTypes = new Collection();
+        // @phpstan-ignore property.notFound (any model using Reactable)
         $this->reactionCounts = $model->reactionCounts->keyBy('id');
 
         if (!$this->reactionSet?->exists) {
@@ -33,7 +35,7 @@ class ReactionsCondensed extends Component
         $this->reactionTypes = $this->reactionSet
             ->reactionTypes
             ->sortByDesc($this->reactionCount(...))
-            ->filter($this->reactionCount(...));
+            ->filter(fn(ReactionType $type) => $this->reactionCount($type) > 0);
     }
 
     public function shouldRender(): bool
@@ -43,7 +45,7 @@ class ReactionsCondensed extends Component
 
     public function reactionCount(ReactionType $reactionType): int
     {
-        return $this->reactionCounts->get($reactionType->id)?->count ?? 0;
+        return $this->reactionCounts->get($reactionType->id)->count ?? 0;
     }
 
     public function render()

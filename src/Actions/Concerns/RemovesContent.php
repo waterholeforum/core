@@ -87,7 +87,7 @@ trait RemovesContent
 
         $author = $model->user;
 
-        if (!$author || !$models->every(fn(Model $model) => $model->user_id === $author->id)) {
+        if (!$author || !$models->every(fn($model) => $model->user_id === $author->id)) {
             return;
         }
 

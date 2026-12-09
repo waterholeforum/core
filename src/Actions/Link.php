@@ -18,11 +18,17 @@ use Waterhole\Models\Model;
  *
  * For cases like this, this class will render the action as an `<a>` element
  * rather than a `<button>`.
+ *
+ * @template TModel of Model
+ *
+ * @extends Action<TModel>
  */
 abstract class Link extends Action
 {
     /**
      * The URL to link to.
+     *
+     * @param TModel $model
      */
     abstract public function url(Model $model): string;
 

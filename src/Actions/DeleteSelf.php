@@ -8,6 +8,9 @@ use Illuminate\Support\Collection;
 use Waterhole\Models\Model;
 use Waterhole\Models\User;
 
+/**
+ * @extends Action<User>
+ */
 class DeleteSelf extends Action
 {
     public bool $confirm = true;

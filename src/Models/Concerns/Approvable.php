@@ -44,9 +44,7 @@ trait Approvable
                     Notification::send($model->user, new ContentApproved($model));
                 }
 
-                if (method_exists($model, 'deliverCreatedEvents')) {
-                    $model->deliverCreatedEvents();
-                }
+                $model->deliverCreatedEvents();
             }
         });
     }
@@ -88,4 +86,9 @@ trait Approvable
             }
         });
     }
+
+    /**
+     * Deliver the events and notifications for newly visible content.
+     */
+    abstract protected function deliverCreatedEvents(): void;
 }

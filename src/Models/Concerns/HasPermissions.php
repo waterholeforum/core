@@ -37,6 +37,8 @@ trait HasPermissions
 
     /**
      * Relationship with the permission records pertaining to this model.
+     *
+     * @return MorphMany<Permission, $this>
      */
     public function permissions(): MorphMany
     {
@@ -59,6 +61,9 @@ trait HasPermissions
         return ['view'];
     }
 
+    /**
+     * @return $this
+     */
     public function permissionScope(string $ability): Model
     {
         return $this;
@@ -69,12 +74,12 @@ trait HasPermissions
      */
     public function savePermissions(?array $grid): void
     {
-        $scopeKey = fn(Model $scope) => $scope->getMorphClass() . ':' . $scope->getKey();
+        $scopeKey = fn($scope) => $scope->getMorphClass() . ':' . $scope->getKey();
 
         collect($this->abilities())
             ->map(fn(string $ability) => $this->permissionScope($ability))
             ->unique($scopeKey)
-            ->each(fn(Model $scope) => $scope->permissions()->delete());
+            ->each(fn($scope) => $scope->permissions()->delete());
 
         Waterhole::permissions()->flush();
 
@@ -109,6 +114,9 @@ trait HasPermissions
         return Waterhole::permissions()->can(null, $ability, $this);
     }
 
+    /**
+     * @return null|Collection<int, User>
+     */
     public function usersWithAbility(string $ability): ?Collection
     {
         if (

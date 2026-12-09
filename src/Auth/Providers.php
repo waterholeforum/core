@@ -50,7 +50,7 @@ class Providers
     ) {
         $this->providers = collect($config)->mapWithKeys(fn($value, $key) => (
             is_numeric($key)
-                ? [$value => static::DEFAULTS[$value] ?? ['icon' => null, 'name' => $value]]
+                ? [$value => self::DEFAULTS[$value] ?? ['icon' => null, 'name' => $value]]
                 : [$key => $value]
         ));
     }

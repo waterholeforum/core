@@ -19,11 +19,11 @@ abstract class TurboStream
      */
     public static function replace(Component $component): ?string
     {
-        if (!($class = static::getClassName($component))) {
+        if (!($class = self::getClassName($component))) {
             return null;
         }
 
-        return static::stream($component, 'replace', ['targets' => ".$class"]);
+        return self::stream($component, 'replace', ['targets' => ".$class"]);
     }
 
     /**
@@ -31,7 +31,7 @@ abstract class TurboStream
      */
     public static function remove(Component $component): ?string
     {
-        if (!($class = static::getClassName($component))) {
+        if (!($class = self::getClassName($component))) {
             return null;
         }
 
@@ -45,7 +45,7 @@ abstract class TurboStream
      */
     public static function append(Component $component, string $targets): string
     {
-        return static::stream($component, 'append', compact('targets'));
+        return self::stream($component, 'append', compact('targets'));
     }
 
     /**
@@ -53,7 +53,7 @@ abstract class TurboStream
      */
     public static function prepend(Component $component, string $targets): string
     {
-        return static::stream($component, 'prepend', compact('targets'));
+        return self::stream($component, 'prepend', compact('targets'));
     }
 
     /**
@@ -61,7 +61,7 @@ abstract class TurboStream
      */
     public static function before(Component $component, string $targets): string
     {
-        return static::stream($component, 'before', compact('targets'));
+        return self::stream($component, 'before', compact('targets'));
     }
 
     /**
@@ -69,17 +69,17 @@ abstract class TurboStream
      */
     public static function after(Component $component, string $targets): string
     {
-        return static::stream($component, 'after', compact('targets'));
+        return self::stream($component, 'after', compact('targets'));
     }
 
     public static function refresh(?string $requestId = null): string
     {
-        return static::stream(null, 'refresh', array_filter(['request-id' => $requestId]));
+        return self::stream(null, 'refresh', array_filter(['request-id' => $requestId]));
     }
 
     public static function alert(Component $component): string
     {
-        return static::stream($component, 'alert');
+        return self::stream($component, 'alert');
     }
 
     public static function redirect(string $url): string
@@ -91,7 +91,7 @@ abstract class TurboStream
 
     public static function dispatch(string $event, ?string $targets = null): string
     {
-        return static::stream(null, 'dispatch', array_filter(compact('event', 'targets')));
+        return self::stream(null, 'dispatch', array_filter(compact('event', 'targets')));
     }
 
     private static function stream(

@@ -15,7 +15,7 @@ class UserLocation extends Component
 
     public function shouldRender()
     {
-        return $this->user->location;
+        return (bool) $this->user->location;
     }
 
     public function render()

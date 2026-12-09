@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Waterhole\Forms\Fields;
 
+use Illuminate\Contracts\View\View;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Validator;
-use Illuminate\View\View;
 use Waterhole\Forms\Field;
 use Waterhole\Models\Group;
 use Waterhole\Models\Model;

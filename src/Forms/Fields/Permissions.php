@@ -44,6 +44,7 @@ class Permissions extends Field
 
     public function saved(FormRequest $request): void
     {
+        // @phpstan-ignore method.notFound (the model uses HasPermissions)
         $this->model->savePermissions($request->validated('permissions'));
 
         // Remove any permissions that a parent cancels out.
@@ -66,6 +67,7 @@ class Permissions extends Field
         }
 
         $parentId = $this->model->exists
+            // @phpstan-ignore property.notFound (the model is Structurable)
             ? $this->model->structure?->parent_id
             : request()->integer('parent_id');
 

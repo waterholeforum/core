@@ -68,7 +68,7 @@ class MakeExtensionCommand extends Command
             $this->files->replaceInFile(
                 array_keys($replacements),
                 array_values($replacements),
-                $file,
+                $file->getPathname(),
             );
         }
 

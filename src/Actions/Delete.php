@@ -8,6 +8,11 @@ use Illuminate\Support\Collection;
 use Waterhole\Models\Model;
 use Waterhole\Models\User;
 
+/**
+ * @template TModel of Model
+ *
+ * @extends Action<TModel>
+ */
 class Delete extends Action
 {
     public bool $confirm = true;

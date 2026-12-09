@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Waterhole\Formatter;
 
+use DOMElement;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -85,7 +86,8 @@ abstract class HeadingSlugs
         $query = collect($levels)->map(fn($level) => "//H{$level}[@slug]")->implode(' | ');
 
         return collect($dom->query($query))
-            ->map(function ($heading) {
+            ->whereInstanceOf(DOMElement::class)
+            ->map(function (DOMElement $heading) {
                 $slug = trim($heading->getAttribute('slug'));
                 $text = trim(preg_replace(
                     '/\s+/',

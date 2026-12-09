@@ -15,7 +15,7 @@ use Waterhole\Models\Structure;
  * Structurable models are associated with a "node" in the `structure` table,
  * which gives them a position within the structure.
  *
- * @property-read Structure $structure
+ * @property-read ?Structure $structure
  */
 trait Structurable
 {
@@ -23,7 +23,7 @@ trait Structurable
     {
         // When a structurable model is created or deleted, create or delete
         // its corresponding "node" within the structure table.
-        static::created(function (Model $model) {
+        static::created(function (self $model) {
             $model
                 ->structure()
                 ->create([
@@ -32,17 +32,19 @@ trait Structurable
                 ]);
         });
 
-        static::deleting(function (Model $model) {
+        static::deleting(function (self $model) {
             $model->structure?->promoteChildren();
         });
 
-        static::deleted(function (Model $model) {
+        static::deleted(function (self $model) {
             $model->structure?->delete();
         });
     }
 
     /**
      * Relationship with the node for this model within the forum structure.
+     *
+     * @return MorphOne<Structure, $this>
      */
     public function structure(): MorphOne
     {
@@ -54,6 +56,9 @@ trait Structurable
         return [];
     }
 
+    /**
+     * @return Structure|$this
+     */
     public function permissionScope(string $ability): Model
     {
         return $ability === 'view' ? $this->structure : $this;

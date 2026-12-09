@@ -113,6 +113,8 @@ class ActionsController extends Controller
      *
      * The model instances are retrieved based on the model class name in the
      * "actionable" input and the "id" inputs in the form submission.
+     *
+     * @return Collection<int, Model>
      */
     private function getModels(Request $request): Collection
     {

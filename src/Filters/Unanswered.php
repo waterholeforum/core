@@ -6,9 +6,12 @@ namespace Waterhole\Filters;
 
 use Illuminate\Database\Eloquent\Builder;
 use Waterhole\Models\Channel;
+use Waterhole\Models\Post;
 
 /**
  * A filter that shows unanswered posts, ordered by newest first.
+ *
+ * @extends Filter<Post>
  */
 class Unanswered extends Filter
 {

@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Waterhole\Filters;
 
 use Illuminate\Database\Eloquent\Builder;
+use Waterhole\Models\Post;
 
 /**
  * A filter that shows posts with a saved draft comment for the current user.
+ *
+ * @extends Filter<Post>
  */
 class Drafts extends Filter
 {

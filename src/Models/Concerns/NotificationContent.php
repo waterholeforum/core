@@ -22,6 +22,8 @@ trait NotificationContent
 
     /**
      * Relationship with the notifications about this model.
+     *
+     * @return MorphMany<Notification, $this>
      */
     public function notifications(): MorphMany
     {
@@ -30,6 +32,8 @@ trait NotificationContent
 
     /**
      * Relationship with the notifications grouped by this model.
+     *
+     * @return MorphMany<Notification, $this>
      */
     public function groupedNotifications(): MorphMany
     {

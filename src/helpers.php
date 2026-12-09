@@ -8,6 +8,7 @@ use BladeUI\Icons\Exceptions\SvgNotFound;
 use Closure;
 use Exception;
 use Illuminate\Contracts\Database\Query\Builder;
+use Illuminate\Database\PostgresConnection;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\HtmlString;
@@ -268,7 +269,7 @@ function like_sql(
     string $suffix = '',
 ): array {
     // LIKE is case-sensitive on PostgreSQL, unlike MySQL and SQLite.
-    $operator = $query->getConnection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+    $operator = $query->getConnection() instanceof PostgresConnection ? 'ilike' : 'like';
 
     // Escape wildcards so they match literally. SQLite has no default escape
     // character, so specify one that is portable.

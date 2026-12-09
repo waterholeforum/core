@@ -10,8 +10,12 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Waterhole\Models\Channel;
 use Waterhole\Models\Model;
+use Waterhole\Models\Post;
 use Waterhole\Models\User;
 
+/**
+ * @extends Action<Post>
+ */
 class MoveToChannel extends Action
 {
     public bool $confirm = true;

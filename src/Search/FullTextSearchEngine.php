@@ -75,7 +75,7 @@ class FullTextSearchEngine extends DatabaseSearchEngine
 
         // Sort in the outer query, where the score aliases are real columns
         // that can be combined in an expression on every database.
-        return $query->getConnection()->table($query, 'p')->where('r', 1);
+        return $query->getConnection()->table($query->toBase(), 'p')->where('r', 1);
     }
 
     protected function relevance(): ?string

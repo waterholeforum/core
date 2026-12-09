@@ -25,6 +25,9 @@ trait HasWaterholeUser
         });
     }
 
+    /**
+     * @return HasOneThrough<User, AuthProvider, $this>
+     */
     public function waterholeUser(): HasOneThrough
     {
         return $this->hasOneThrough(

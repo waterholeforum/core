@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 use ReflectionClass;
 use Waterhole\Models\Channel;
+use Waterhole\Models\Model;
 
 /**
  * Base class for a Filter.
@@ -18,6 +19,8 @@ use Waterhole\Models\Channel;
  * Define a new filter by extending this class and implementing the methods.
  * Use the `PostFilters` and `CommentFilters` extenders to register a filter
  * for the appropriate feed types, making them available for configuration.
+ *
+ * @template TModel of Model
  */
 abstract class Filter
 {
@@ -54,6 +57,8 @@ abstract class Filter
 
     /**
      * Apply the filter to the feed query builder.
+     *
+     * @param Builder<TModel> $query
      */
     abstract public function apply(Builder $query): void;
 }

@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Waterhole\Filters;
 
 use Illuminate\Database\Eloquent\Builder;
+use Waterhole\Models\Post;
 
 /**
  * A filter that ...
+ *
+ * @extends Filter<Post>
  */
 class Trash extends Filter
 {

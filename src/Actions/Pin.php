@@ -13,6 +13,9 @@ use Waterhole\Models\Post;
 use Waterhole\Models\User;
 use Waterhole\View\TurboStream;
 
+/**
+ * @extends Action<Post>
+ */
 class Pin extends Action
 {
     public function appliesTo(Model $model): bool

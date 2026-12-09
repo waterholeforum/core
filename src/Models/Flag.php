@@ -25,7 +25,7 @@ use Waterhole\Notifications\NewFlag;
  * @property null|string $note
  * @property \Carbon\Carbon $created_at
  * @property \Carbon\Carbon $updated_at
- * @property-read Post|Comment $subject
+ * @property-read null|Post|Comment $subject
  * @property-read null|User $createdBy
  * @property-read null|User $resolvedBy
  */
@@ -41,6 +41,7 @@ class Flag extends Model
             $query->whereHasMorph(
                 'subject',
                 MorphTypeCache::forTrait(Concerns\Flaggable::class),
+                // @phpstan-ignore method.notFound (flaggable models are soft-deletable)
                 fn($query) => $query->withoutTrashed(),
             );
         });
@@ -56,31 +57,49 @@ class Flag extends Model
 
             $moderators->each(fn(User $user) => event(new FlagReceived($user)));
 
-            Notification::send($moderators->except($flag->created_by), new NewFlag($flag));
+            Notification::send(
+                $moderators->except(array_filter([$flag->created_by])),
+                new NewFlag($flag),
+            );
         });
     }
 
+    /**
+     * @return MorphTo<\Illuminate\Database\Eloquent\Model, $this>
+     */
     public function subject(): MorphTo
     {
         return $this->morphTo();
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function createdBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function resolvedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'resolved_by');
     }
 
+    /**
+     * @param Builder<self> $query
+     */
     #[Scope]
     protected function pending(Builder $query): void
     {
         $query->whereNull('resolved_at');
     }
 
+    /**
+     * @param Builder<self> $query
+     */
     #[Scope]
     protected function visible(Builder $query, ?User $user): void
     {

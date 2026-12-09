@@ -19,7 +19,7 @@ class DatabaseChannel extends BaseDatabaseChannel
             broadcast(new NotificationReceived($model));
         }
 
-        return $notification;
+        return $model;
     }
 
     protected function buildPayload($notifiable, Notification $notification): array

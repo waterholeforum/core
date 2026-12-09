@@ -46,6 +46,9 @@ class PostFeed extends Feed
         parent::__construct($request, $query, $filters);
     }
 
+    /**
+     * @param null|Closure(Builder<Post>): void $scope
+     */
     public static function forIndex(
         Request $request,
         array $filters,
@@ -74,7 +77,7 @@ class PostFeed extends Feed
 
         return new self($request, $filters, $layout, function (Builder $query) use ($scope) {
             $query->withGlobalScope(Trash::EXCLUDE_TRASHED_SCOPE, fn(
-                Builder $query,
+                $query,
             ) => $query->withoutTrashed());
 
             $scope?->__invoke($query);

@@ -10,6 +10,9 @@ use Waterhole\Models\Model;
 use Waterhole\Models\User;
 use Waterhole\View\TurboStream;
 
+/**
+ * @extends Action<Comment>
+ */
 class HighlightComment extends Action
 {
     public function appliesTo(Model $model): bool

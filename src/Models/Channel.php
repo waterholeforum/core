@@ -27,6 +27,7 @@ use Waterhole\View\TurboStream;
  * @property string $name
  * @property string $slug
  * @property ?string $description
+ * @property-read ?string $description_text
  * @property ?string $instructions
  * @property ?array $filters
  * @property ?string $layout
@@ -34,6 +35,7 @@ use Waterhole\View\TurboStream;
  * @property bool $include_subchannels
  * @property bool $ignore
  * @property bool $answerable
+ * @property bool $show_similar_posts
  * @property bool $require_approval_posts
  * @property bool $require_approval_comments
  * @property ?array $translations
@@ -41,9 +43,9 @@ use Waterhole\View\TurboStream;
  * @property ?int $posts_reaction_set_id
  * @property bool $comments_reactions_enabled
  * @property ?int $comments_reaction_set_id
- * @property-read \Illuminate\Database\Eloquent\Collection $posts
- * @property-read \Illuminate\Database\Eloquent\Collection $newPosts
- * @property-read \Illuminate\Database\Eloquent\Collection $unreadPosts
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Post> $posts
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Post> $newPosts
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Post> $unreadPosts
  * @property-read ?ChannelUser $userState
  * @property-read ReactionSet $postsReactionSet
  * @property-read ReactionSet $commentsReactionSet
@@ -69,6 +71,7 @@ class Channel extends Model
         'include_subchannels' => 'bool',
         'ignore' => 'bool',
         'answerable' => 'bool',
+        'show_similar_posts' => 'bool',
         'translations' => 'json',
         'require_approval_posts' => 'bool',
         'require_approval_comments' => 'bool',
@@ -90,6 +93,8 @@ class Channel extends Model
 
     /**
      * Relationship with the channel's posts.
+     *
+     * @return HasMany<Post, $this>
      */
     public function posts(): HasMany
     {
@@ -98,6 +103,8 @@ class Channel extends Model
 
     /**
      * Relationship with posts that are followed and contain unread content.
+     *
+     * @return HasMany<Post, $this>
      */
     public function unreadPosts(): HasMany
     {
@@ -106,6 +113,8 @@ class Channel extends Model
 
     /**
      * Scope to select count of posts that are new since a channel was followed.
+     *
+     * @param Builder<self> $query
      */
     #[Scope]
     protected function withNewPostsCount(Builder $query): void
@@ -126,6 +135,8 @@ class Channel extends Model
 
     /**
      * Relationship with posts that are new since this channel was followed.
+     *
+     * @return HasMany<Post, $this>
      */
     public function newPosts(): HasMany
     {
@@ -137,6 +148,9 @@ class Channel extends Model
             });
     }
 
+    /**
+     * @return BelongsTo<ReactionSet, $this>
+     */
     public function postsReactionSet(): BelongsTo
     {
         return $this->belongsTo(ReactionSet::class, 'posts_reaction_set_id')->withDefault(fn(
@@ -145,6 +159,9 @@ class Channel extends Model
         ) => $parent->posts_reactions_enabled ? ReactionSet::defaultPosts() : null);
     }
 
+    /**
+     * @return BelongsTo<ReactionSet, $this>
+     */
     public function commentsReactionSet(): BelongsTo
     {
         return $this->belongsTo(ReactionSet::class, 'comments_reaction_set_id')->withDefault(fn(
@@ -153,6 +170,9 @@ class Channel extends Model
         ) => $parent->comments_reactions_enabled ? ReactionSet::defaultComments() : null);
     }
 
+    /**
+     * @return BelongsToMany<Taxonomy, $this>
+     */
     public function taxonomies(): BelongsToMany
     {
         return $this->belongsToMany(Taxonomy::class)->orderBy('taxonomies.name');
@@ -201,6 +221,9 @@ class Channel extends Model
         ]))->shouldCache();
     }
 
+    /**
+     * @param Builder<self> $query
+     */
     #[Scope]
     protected function ignoring(Builder $query): void
     {

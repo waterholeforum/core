@@ -22,7 +22,7 @@ class KeyboardShortcut
                 'keys' => $this->keys,
                 'scopes' => $this->scopes,
             ],
-            fn($value) => $value !== null && $value !== [],
+            fn($value) => $value !== [],
         );
     }
 }

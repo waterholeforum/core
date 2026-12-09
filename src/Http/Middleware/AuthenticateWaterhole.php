@@ -47,6 +47,7 @@ class AuthenticateWaterhole
                 // This is a macro defined in AuthServiceProvider. Unfortunately
                 // forgetUser() does not prevent the user from being re-authenticated
                 // from the session details, so we need to use this.
+                // @phpstan-ignore method.notFound (macro registered in AuthServiceProvider)
                 $guard->logoutOnce();
             }
         }

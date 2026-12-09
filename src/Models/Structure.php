@@ -23,7 +23,7 @@ use Waterhole\Waterhole;
  * @property string $content_type
  * @property int $content_id
  * @property bool $is_listed
- * @property-read Model $content
+ * @property-read null|Channel|Page|StructureLink|StructureHeading $content
  */
 class Structure extends Model
 {
@@ -58,6 +58,9 @@ class Structure extends Model
         });
     }
 
+    /**
+     * @return MorphTo<\Illuminate\Database\Eloquent\Model, $this>
+     */
     public function content(): MorphTo
     {
         return $this->morphTo();
@@ -68,12 +71,18 @@ class Structure extends Model
         return true;
     }
 
+    /**
+     * @param Builder<self> $query
+     */
     #[Scope]
     protected function inSiblingOrder(Builder $query): void
     {
         $query->orderBy('position')->orderBy($this->getQualifiedKeyName());
     }
 
+    /**
+     * @param Builder<self> $query
+     */
     #[Scope]
     protected function listed(Builder $query): void
     {

@@ -23,6 +23,9 @@ class AuthProvider extends Model
         'last_login_at' => 'datetime',
     ];
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

@@ -12,7 +12,7 @@ use Waterhole\Models\User;
 /**
  * Copy Impersonation URL action.
  *
- *
+ * @extends Link<User>
  */
 class CopyImpersonationUrl extends Link
 {

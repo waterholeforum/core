@@ -13,6 +13,9 @@ use Waterhole\Models\User;
 use Waterhole\View\Components\Reactions;
 use Waterhole\View\TurboStream;
 
+/**
+ * @extends Action<Post|Comment>
+ */
 class React extends Action
 {
     public function authorize(?User $user, Model $model): bool

@@ -5,9 +5,14 @@ declare(strict_types=1);
 namespace Waterhole\Actions;
 
 use Illuminate\Support\Collection;
+use Waterhole\Models\Comment;
 use Waterhole\Models\Model;
+use Waterhole\Models\Post;
 use Waterhole\Ui\KeyboardShortcut;
 
+/**
+ * @extends Action<Post|Comment>
+ */
 class Bookmark extends Action
 {
     public function shouldRender(Collection $models, ?string $context = null): bool

@@ -18,11 +18,17 @@ trait Flaggable
         });
     }
 
+    /**
+     * @return MorphMany<Flag, $this>
+     */
     public function flags(): MorphMany
     {
         return $this->morphMany(Flag::class, 'subject')->inverse('subject');
     }
 
+    /**
+     * @return MorphMany<Flag, $this>
+     */
     public function pendingFlags(): MorphMany
     {
         return $this->flags()->pending();

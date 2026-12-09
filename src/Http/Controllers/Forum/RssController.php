@@ -37,6 +37,9 @@ class RssController extends Controller
         return $this->postsFeed($feed, $posts);
     }
 
+    /**
+     * @param Collection<int, Post> $posts
+     */
     private function postsFeed(Feed $feed, Collection $posts)
     {
         $posts->load('user');

@@ -15,7 +15,7 @@ class PostNotifications extends Component
 
     public function shouldRender()
     {
-        return $this->post->userState?->notifications;
+        return (bool) $this->post->userState?->notifications;
     }
 
     public function render()

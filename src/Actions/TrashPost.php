@@ -10,6 +10,9 @@ use Waterhole\Models\Model;
 use Waterhole\Models\Post;
 use Waterhole\Models\User;
 
+/**
+ * @extends Action<Post>
+ */
 class TrashPost extends Action
 {
     use RemovesContent;

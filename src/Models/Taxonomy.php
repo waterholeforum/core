@@ -15,13 +15,16 @@ use Waterhole\Models\Concerns\HasPermissions;
  * @property bool $is_required
  * @property \Carbon\Carbon $created_at
  * @property \Carbon\Carbon $updated_at
- * @property-read \Illuminate\Database\Eloquent\Collection $tags
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Tag> $tags
  * @property-read string $edit_url
  */
 class Taxonomy extends Model
 {
     use HasPermissions;
 
+    /**
+     * @return HasMany<Tag, $this>
+     */
     public function tags(): HasMany
     {
         return $this->hasMany(Tag::class)->inverse('taxonomy')->orderBy('name');

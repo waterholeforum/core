@@ -88,6 +88,7 @@ class NewComment extends Notification
     public static function load(Collection $notifications): void
     {
         $notifications->load([
+            // @phpstan-ignore method.notFound (the relation's query is for posts)
             'content.post' => fn($query) => $query->withUnreadCommentsCount(),
             'content.user',
         ]);

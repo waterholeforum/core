@@ -9,6 +9,9 @@ use Waterhole\Models\Comment;
 use Waterhole\Models\Model;
 use Waterhole\Models\User;
 
+/**
+ * @extends Action<Comment>
+ */
 class DeleteComment extends Action
 {
     public bool $confirm = true;

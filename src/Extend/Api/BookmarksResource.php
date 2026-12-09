@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Waterhole\Extend\Api;
 
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Tobyz\JsonApiServer\Endpoint;
 use Tobyz\JsonApiServer\Schema\Field\Attribute;
@@ -23,7 +22,7 @@ class BookmarksResource extends Resource
     {
         parent::__construct();
 
-        $this->scope->add(function (Builder $query) {
+        $this->scope->add(function ($query) {
             $query->visible(Auth::user());
         }, 'visible');
 

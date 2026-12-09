@@ -14,7 +14,7 @@ use Waterhole\Notifications\Reaction as ReactionNotification;
  * @property int $id
  * @property-read ReactionType $reactionType
  * @property-read User $user
- * @property-read Model $content
+ * @property-read null|Post|Comment $content
  */
 class Reaction extends Model
 {
@@ -36,16 +36,25 @@ class Reaction extends Model
         }
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return BelongsTo<ReactionType, $this>
+     */
     public function reactionType(): BelongsTo
     {
         return $this->belongsTo(ReactionType::class);
     }
 
+    /**
+     * @return MorphTo<\Illuminate\Database\Eloquent\Model, $this>
+     */
     public function content(): MorphTo
     {
         return $this->morphTo();

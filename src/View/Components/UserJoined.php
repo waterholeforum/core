@@ -15,7 +15,7 @@ class UserJoined extends Component
 
     public function shouldRender()
     {
-        return $this->user->created_at;
+        return (bool) $this->user->created_at;
     }
 
     public function render()

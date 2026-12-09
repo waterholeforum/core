@@ -14,6 +14,7 @@ use Waterhole\Models\Concerns\UsesFormatter;
  * @property int $id
  * @property string $name
  * @property ?string $description
+ * @property-read ?string $description_text
  * @property string $href
  * @property-read string $edit_url
  */

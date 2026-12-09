@@ -17,10 +17,12 @@ use Waterhole\Models\Enums\Mentionable;
  * @property int $id
  * @property string $name
  * @property bool $is_public
- * @property \Waterhole\Models\Enums\Mentionable $mentionable
+ * @property bool $auto_assign
+ * @property null|array $rules
+ * @property null|\Waterhole\Models\Enums\Mentionable $mentionable
  * @property null|string $color
  * @property string $edit_url
- * @property-read \Illuminate\Database\Eloquent\Collection $users
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, User> $users
  */
 class Group extends Model
 {
@@ -43,6 +45,8 @@ class Group extends Model
 
     /**
      * Relationship with the group's users.
+     *
+     * @return BelongsToMany<User, $this>
      */
     public function users(): BelongsToMany
     {
@@ -84,7 +88,7 @@ class Group extends Model
     /**
      * Get an instance of the Guest group.
      */
-    public static function guest(): static
+    public static function guest(): self
     {
         return once(fn() => static::findOrFail(static::GUEST_ID));
     }
@@ -92,7 +96,7 @@ class Group extends Model
     /**
      * Get an instance of the Member group.
      */
-    public static function member(): static
+    public static function member(): self
     {
         return once(fn() => static::findOrFail(static::MEMBER_ID));
     }
@@ -100,13 +104,15 @@ class Group extends Model
     /**
      * Get an instance of the Admin group.
      */
-    public static function admin(): static
+    public static function admin(): self
     {
         return once(fn() => static::findOrFail(static::ADMIN_ID));
     }
 
     /**
      * Get only custom (user-defined) groups.
+     *
+     * @param Builder<self> $query
      */
     #[Scope]
     protected function custom(Builder $query)
@@ -116,6 +122,8 @@ class Group extends Model
 
     /**
      * Get only groups that can be selected for users (admin + custom groups).
+     *
+     * @param Builder<self> $query
      */
     #[Scope]
     protected function selectable(Builder $query)

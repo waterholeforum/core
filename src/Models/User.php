@@ -12,6 +12,7 @@ use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
 use Illuminate\Contracts\Auth\MustVerifyEmail as MustVerifyEmailContract;
 use Illuminate\Contracts\Translation\HasLocalePreference;
+use Illuminate\Database\Eloquent\Casts\ArrayObject;
 use Illuminate\Database\Eloquent\Casts\AsArrayObject;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -23,7 +24,7 @@ use Illuminate\Foundation\Auth\Access\Authorizable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Notification as NotificationFacade;
 use Intervention\Image\Encoders\WebpEncoder;
-use Intervention\Image\Image;
+use Intervention\Image\Interfaces\ImageInterface;
 use Laravel\Sanctum\HasApiTokens;
 use Waterhole\Auth\AuthenticatesWaterhole;
 use Waterhole\Database\Factories\UserFactory;
@@ -59,12 +60,12 @@ use Waterhole\Notifications\VerifyEmail;
  * @property-read string $edit_url
  * @property-read string $avatar_url
  * @property-read int $unread_notification_count
- * @property-read \Illuminate\Database\Eloquent\Collection $posts
- * @property-read \Illuminate\Database\Eloquent\Collection $drafts
- * @property-read \Illuminate\Database\Eloquent\Collection $comments
- * @property-read \Illuminate\Database\Eloquent\Collection $groups
- * @property-read \Illuminate\Database\Eloquent\Collection $notifications
- * @property-read \Illuminate\Database\Eloquent\Collection $bookmarks
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Post> $posts
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, PostDraft> $drafts
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Comment> $comments
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Group> $groups
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Notification> $notifications
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Bookmark> $bookmarks
  */
 class User extends Model implements
     AuthenticatableContract,
@@ -104,8 +105,11 @@ class User extends Model implements
     {
         static::creating(function (User $user) {
             $user->follow_on_comment ??= true;
-            $user->notification_channels ??= collect(resolve(NotificationTypes::class)->values())
-                ->mapWithKeys(fn($type) => [$type => $type::channels()]);
+            $user->notification_channels ??= new ArrayObject(
+                collect(resolve(NotificationTypes::class)->values())
+                    ->mapWithKeys(fn($type) => [$type => $type::channels()])
+                    ->all(),
+            );
         });
     }
 
@@ -116,6 +120,8 @@ class User extends Model implements
 
     /**
      * Relationship with the user's posts.
+     *
+     * @return HasMany<Post, $this>
      */
     public function posts(): HasMany
     {
@@ -124,6 +130,8 @@ class User extends Model implements
 
     /**
      * Relationship with the user's post drafts.
+     *
+     * @return HasMany<PostDraft, $this>
      */
     public function drafts(): HasMany
     {
@@ -148,6 +156,8 @@ class User extends Model implements
 
     /**
      * Relationship with the user's comments.
+     *
+     * @return HasMany<Comment, $this>
      */
     public function comments(): HasMany
     {
@@ -156,6 +166,8 @@ class User extends Model implements
 
     /**
      * Relationship with the user's selected groups.
+     *
+     * @return BelongsToMany<Group, $this>
      */
     public function groups(): BelongsToMany
     {
@@ -164,6 +176,8 @@ class User extends Model implements
 
     /**
      * Relationship with the user's notifications.
+     *
+     * @return MorphMany<Notification, $this>
      */
     public function notifications(): MorphMany
     {
@@ -172,6 +186,8 @@ class User extends Model implements
 
     /**
      * Relationship with the user's reactions.
+     *
+     * @return HasMany<Reaction, $this>
      */
     public function reactions(): HasMany
     {
@@ -180,6 +196,8 @@ class User extends Model implements
 
     /**
      * Relationship with the user's bookmarks.
+     *
+     * @return HasMany<Bookmark, $this>
      */
     public function bookmarks(): HasMany
     {
@@ -188,6 +206,8 @@ class User extends Model implements
 
     /**
      * Relationship with the user's external authentication providers.
+     *
+     * @return HasMany<AuthProvider, $this>
      */
     public function authProviders(): HasMany
     {
@@ -196,6 +216,8 @@ class User extends Model implements
 
     /**
      * Relationship with the user's file uploads.
+     *
+     * @return HasMany<Upload, $this>
      */
     public function uploads(): HasMany
     {
@@ -231,7 +253,7 @@ class User extends Model implements
     /**
      * Upload a new avatar.
      */
-    public function uploadAvatar(Image $image): static
+    public function uploadAvatar(ImageInterface $image): static
     {
         $this->avatarFile()->uploadImage($image);
 
@@ -253,7 +275,9 @@ class User extends Model implements
         return $this->fileAttribute(
             attribute: 'avatar',
             directory: 'avatars',
-            encodeImage: fn(Image $image) => $image->cover(200, 200)->encode(new WebpEncoder(90)),
+            encodeImage: fn(ImageInterface $image) => $image
+                ->cover(200, 200)
+                ->encode(new WebpEncoder(90)),
         );
     }
 

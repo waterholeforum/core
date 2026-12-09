@@ -47,7 +47,8 @@ trait Streamable
 
     private function setClassAttribute(): void
     {
-        $this->attributes = $this->attributes ?: $this->newAttributeBag();
+        // @phpstan-ignore nullCoalesce.property (attributes are unset until the component is rendered)
+        $this->attributes ??= $this->newAttributeBag();
 
         if ($class = $this->streamableClassName()) {
             $this->attributes['class'] .= " $class";

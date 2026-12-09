@@ -9,6 +9,9 @@ use Illuminate\View\View;
 use Waterhole\Models\Model;
 use Waterhole\Models\User;
 
+/**
+ * @extends Action<User>
+ */
 class SuspendUser extends Action
 {
     public bool $confirm = true;
@@ -56,7 +59,7 @@ class SuspendUser extends Action
             'suspended_until' => match ($data['status']) {
                 'none' => null,
                 'indefinite' => '2038-01-01',
-                'custom' => $data['suspended_until'],
+                default => $data['suspended_until'],
             },
         ]);
     }

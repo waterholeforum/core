@@ -16,13 +16,16 @@ use Waterhole\Models\Taxonomy;
 
 class PostTags extends Field
 {
+    /**
+     * @var null|Collection<int, Taxonomy>
+     */
     public ?Collection $taxonomies;
 
     public function __construct(
         public ?Post $model,
     ) {
         $this->taxonomies = $model
-            ->channel
+            ?->channel
             ?->taxonomies
             ->load('tags')
             ->filter(

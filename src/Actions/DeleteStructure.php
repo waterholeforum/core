@@ -6,7 +6,13 @@ namespace Waterhole\Actions;
 
 use Illuminate\Support\Collection;
 use Waterhole\Models\Model;
+use Waterhole\Models\Page;
+use Waterhole\Models\StructureHeading;
+use Waterhole\Models\StructureLink;
 
+/**
+ * @extends Delete<Page|StructureHeading|StructureLink>
+ */
 class DeleteStructure extends Delete
 {
     public function confirm(Collection $models): string

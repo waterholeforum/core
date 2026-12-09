@@ -9,10 +9,16 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Waterhole\Models\Model;
 
+/**
+ * @template TModel of Model
+ */
 abstract class Form
 {
     private array $fields;
 
+    /**
+     * @param TModel $model
+     */
     public function __construct(
         public Model $model,
     ) {}

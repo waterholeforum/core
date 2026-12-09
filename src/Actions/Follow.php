@@ -5,11 +5,16 @@ declare(strict_types=1);
 namespace Waterhole\Actions;
 
 use Illuminate\Support\Collection;
+use Waterhole\Models\Channel;
 use Waterhole\Models\Model;
+use Waterhole\Models\Post;
 use Waterhole\Ui\KeyboardShortcut;
 use Waterhole\View\Components\FollowButton;
 use Waterhole\View\TurboStream;
 
+/**
+ * @extends Action<Channel|Post>
+ */
 class Follow extends Action
 {
     public function shouldRender(Collection $models, ?string $context = null): bool

@@ -8,13 +8,20 @@ namespace Waterhole\Extend\Support;
  * Simple set of values for extenders that only need uniqueness.
  *
  * Use this to register unique items without ordering.
+ *
+ * @template TValue
  */
 class Set
 {
+    /**
+     * @var list<TValue>
+     */
     private array $values = [];
 
     /**
      * Add a value to the set.
+     *
+     * @param TValue ...$values
      */
     public function add(...$values): void
     {
@@ -43,6 +50,8 @@ class Set
 
     /**
      * Get the values as an array.
+     *
+     * @return list<TValue>
      */
     public function values(): array
     {

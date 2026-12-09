@@ -1,0 +1,4 @@
+env:
+    - AUTH_MODEL=Waterhole\Models\User
+providers:
+    - Waterhole\Providers\WaterholeServiceProvider

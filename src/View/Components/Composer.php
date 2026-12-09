@@ -25,6 +25,7 @@ class Composer extends Component
         public ?Comment $parent = null,
     ) {
         $this->body = old('body', $post->userState?->draft_body);
+        // @phpstan-ignore argument.type (old() accepts any default value)
         $draftParentId = old('parent_id', $parent?->id ?: $post->userState?->draft_parent_id);
 
         $this->hasDraft = (bool) $post->userState?->hasDraft();

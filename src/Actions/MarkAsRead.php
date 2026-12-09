@@ -9,6 +9,9 @@ use Waterhole\Models\Model;
 use Waterhole\Models\Post;
 use Waterhole\Ui\KeyboardShortcut;
 
+/**
+ * @extends Action<Post>
+ */
 class MarkAsRead extends Action
 {
     public function appliesTo(Model $model): bool

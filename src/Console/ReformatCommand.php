@@ -13,13 +13,16 @@ class ReformatCommand extends Command
 
     protected $description = 'Reparse formatted content';
 
+    /**
+     * @var array<class-string<\Illuminate\Database\Eloquent\Model>, string[]>
+     */
     private static array $modelAttributes = [];
 
     public function handle()
     {
         $this->info('The following content will be reformatted:');
 
-        $this->table(['Model', 'Attributes'], collect(static::$modelAttributes)->map(fn(
+        $this->table(['Model', 'Attributes'], collect(self::$modelAttributes)->map(fn(
             $attributes,
             $model,
         ) => [$model, implode(', ', $attributes)]));
@@ -28,7 +31,7 @@ class ReformatCommand extends Command
             return;
         }
 
-        foreach (static::$modelAttributes as $modelClass => $attributes) {
+        foreach (self::$modelAttributes as $modelClass => $attributes) {
             $this->info("Reformatting $modelClass...");
 
             $query = $modelClass::query();
@@ -72,6 +75,6 @@ class ReformatCommand extends Command
 
     public static function addModelAttribute(string $model, string $attribute): void
     {
-        static::$modelAttributes[$model][] = $attribute;
+        self::$modelAttributes[$model][] = $attribute;
     }
 }

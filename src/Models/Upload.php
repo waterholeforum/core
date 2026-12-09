@@ -22,8 +22,8 @@ use Intervention\Image\ImageManager;
  * @property null|int $height
  * @property \Carbon\Carbon $created_at
  * @property \Carbon\Carbon $updated_at
- * @property-read \Illuminate\Database\Eloquent\Collection $posts
- * @property-read \Illuminate\Database\Eloquent\Collection $comments
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Post> $posts
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Comment> $comments
  */
 class Upload extends Model
 {
@@ -56,8 +56,8 @@ class Upload extends Model
             $image = $manager->decode($file);
             $resolution = $image->resolution()->perInch();
 
-            $attributes['width'] = static::displayDimension($image->width(), $resolution->x());
-            $attributes['height'] = static::displayDimension($image->height(), $resolution->y());
+            $attributes['width'] = self::displayDimension($image->width(), $resolution->x());
+            $attributes['height'] = self::displayDimension($image->height(), $resolution->y());
         }
 
         Storage::disk(config('waterhole.uploads.disk'))->putFileAs(
@@ -83,11 +83,17 @@ class Upload extends Model
         });
     }
 
+    /**
+     * @return MorphToMany<Post, $this>
+     */
     public function posts(): MorphToMany
     {
         return $this->morphedByMany(Post::class, 'content', 'attachments');
     }
 
+    /**
+     * @return MorphToMany<Comment, $this>
+     */
     public function comments(): MorphToMany
     {
         return $this->morphedByMany(Comment::class, 'content', 'attachments');

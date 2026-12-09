@@ -9,6 +9,11 @@ use Waterhole\Models\Model;
 use Waterhole\Models\User;
 use Waterhole\Ui\KeyboardShortcut;
 
+/**
+ * @template TModel of Model
+ *
+ * @extends Link<TModel>
+ */
 class Edit extends Link
 {
     public function authorize(?User $user, Model $model): bool
@@ -42,7 +47,7 @@ class Edit extends Link
 
     public function url(Model $model): string
     {
-        return $model->edit_url;
+        return $model->getAttribute('edit_url');
     }
 
     protected function resource(Model $model): string

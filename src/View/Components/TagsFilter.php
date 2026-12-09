@@ -46,7 +46,7 @@ class TagsFilter extends Component
             )
             : null;
         $this->label =
-            $selectedTag?->name
+            $selectedTag->name
             ?? (
                 $this->selectedCount === 0 && $this->taxonomies->count() === 1
                     ? __($this->taxonomies->first()->name)

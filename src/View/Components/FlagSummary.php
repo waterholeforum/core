@@ -16,6 +16,7 @@ class FlagSummary extends Component
     public function __construct(
         public Model $subject,
     ) {
+        // @phpstan-ignore property.notFound (any model using Flaggable)
         $flags = $this->subject->pendingFlags;
         $total = $flags->count();
 

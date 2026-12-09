@@ -19,11 +19,7 @@ trait ResolvesFlags
         $user = request()->user();
 
         foreach ($models as $model) {
-            if (
-                method_exists($model, 'canModerate')
-                && $model->canModerate($user)
-                && $model->resolveFlags($user)
-            ) {
+            if ($model->canModerate($user) && $model->resolveFlags($user)) {
                 $this->resolvedFlags = true;
             }
         }

@@ -24,6 +24,8 @@ use Waterhole\Ui\KeyboardShortcut;
  * To define a new action, extend this class, and override and implement methods
  * as required. Use the `Waterhole\Extend\Core\Actions` extender to register an
  * action class for a model.
+ *
+ * @template TModel of Model
  */
 abstract class Action
 {
@@ -60,6 +62,8 @@ abstract class Action
      * Whether a user is allowed to apply the action to the given model.
      *
      * By default, the action can be applied if the user is logged-in.
+     *
+     * @param TModel $model
      */
     public function authorize(?User $user, Model $model): bool
     {
@@ -68,6 +72,8 @@ abstract class Action
 
     /**
      * Whether the action should be listed in a menu for the given models.
+     *
+     * @param Collection<int, TModel> $models
      */
     public function shouldRender(Collection $models, ?string $context = null): bool
     {
@@ -76,6 +82,8 @@ abstract class Action
 
     /**
      * Whether the action should present a confirmation step for these models.
+     *
+     * @param Collection<int, TModel> $models
      */
     public function shouldConfirm(Collection $models): bool
     {
@@ -84,6 +92,8 @@ abstract class Action
 
     /**
      * The label to be displayed in the action button.
+     *
+     * @param Collection<int, TModel> $models
      */
     abstract public function label(Collection $models): string;
 
@@ -91,6 +101,8 @@ abstract class Action
      * The name of an icon to be displayed in the action button.
      *
      * @see \Waterhole\View\Components\Icon
+     *
+     * @param Collection<int, TModel> $models
      */
     public function icon(Collection $models): ?string
     {
@@ -99,6 +111,8 @@ abstract class Action
 
     /**
      * Any extra attributes for the action button.
+     *
+     * @param Collection<int, TModel> $models
      */
     public function attributes(Collection $models): array
     {
@@ -125,6 +139,8 @@ abstract class Action
 
     /**
      * Render the action button.
+     *
+     * @param Collection<int, TModel> $models
      */
     public function render(Collection $models, array $attributes): HtmlString
     {
@@ -157,6 +173,8 @@ abstract class Action
 
     /**
      * Render the content of the action button.
+     *
+     * @param Collection<int, TModel> $models
      */
     protected function renderContent(Collection $models, bool $confirm = false): HtmlString
     {
@@ -210,6 +228,8 @@ abstract class Action
     /**
      * Confirmation message or view to prompt the user with before the action
      * is run.
+     *
+     * @param Collection<int, TModel> $models
      */
     public function confirm(Collection $models): string|array|HtmlString|View|null
     {
@@ -218,6 +238,8 @@ abstract class Action
 
     /**
      * Label to be displayed on the confirmation button.
+     *
+     * @param Collection<int, TModel> $models
      */
     public function confirmButton(Collection $models): string
     {
@@ -230,6 +252,8 @@ abstract class Action
      * You can optionally return a response, such as a redirect or a file
      * download. If you don't return anything, Waterhole will keep the user on
      * the current page.
+     *
+     * @param Collection<int, TModel> $models
      */
     public function run(Collection $models)
     {
@@ -244,6 +268,8 @@ abstract class Action
      * destructive, and the `streamUpdated` method if it isn't.
      *
      * @see \Waterhole\View\TurboStream
+     *
+     * @param TModel $model
      */
     public function stream(Model $model): array
     {

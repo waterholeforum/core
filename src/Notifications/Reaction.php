@@ -32,7 +32,7 @@ class Reaction extends Notification
 
     public function icon(): ?string
     {
-        return $this->reaction->reactionType?->icon ?? 'tabler-mood-smile';
+        return $this->reaction->reactionType->icon ?? 'tabler-mood-smile';
     }
 
     public function title(): HtmlString

@@ -48,9 +48,10 @@ use function HotwiredLaravel\TurboLaravel\dom_id;
  * @property bool $is_highlighted
  * @property-read Post $post
  * @property-read null|User $user
- * @property-read \Illuminate\Database\Eloquent\Collection $replies
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, self> $replies
  * @property-read null|Comment $parent
  * @property-read string $url
+ * @property-read ?int $index The position of the comment in the post, when selected.
  * @property-read string $edit_url
  * @property-read string $post_url
  */
@@ -180,11 +181,17 @@ class Comment extends Model
         // Send out a "new comment" notification to all followers of this post,
         // except for the user who made the comment.
         Notification::send(
-            $this->post->followedBy->diff($users)->except($this->user_id),
+            $this->post
+                ->followedBy
+                ->diff($users)
+                ->except(array_filter([$this->user_id])),
             new NewCommentNotification($this),
         );
     }
 
+    /**
+     * @return BelongsTo<Post, $this>
+     */
     public function post(): BelongsTo
     {
         return $this->belongsTo(Post::class)->withoutGlobalScope('visible');
@@ -208,6 +215,9 @@ class Comment extends Model
         return $this;
     }
 
+    /**
+     * @return HasOneThrough<Channel, Post, $this>
+     */
     public function channel(): HasOneThrough
     {
         return $this->hasOneThrough(
@@ -220,21 +230,33 @@ class Comment extends Model
         )->withTrashedParents();
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return HasMany<self, $this>
+     */
     public function replies(): HasMany
     {
         return $this->hasMany(self::class, 'parent_id')->inverse('parent');
     }
 
+    /**
+     * @return BelongsTo<self, $this>
+     */
     public function parent(): BelongsTo
     {
         return $this->belongsTo(self::class);
     }
 
+    /**
+     * @param Builder<self> $query
+     */
     #[Scope]
     protected function visible(Builder $query, ?User $user): void
     {

@@ -15,7 +15,7 @@ use Waterhole\Permissions\PermissionRepository;
  * @property int $recipient_id
  * @property string $ability
  * @property null|Model $scope
- * @property Model $recipient
+ * @property null|User|Group $recipient
  */
 class Permission extends Model
 {
@@ -33,6 +33,8 @@ class Permission extends Model
 
     /**
      * Relationship with the model that this permission is for.
+     *
+     * @return MorphTo<\Illuminate\Database\Eloquent\Model, $this>
      */
     public function scope(): MorphTo
     {
@@ -41,6 +43,8 @@ class Permission extends Model
 
     /**
      * Relationship with the user or group that receives this permission.
+     *
+     * @return MorphTo<\Illuminate\Database\Eloquent\Model, $this>
      */
     public function recipient(): MorphTo
     {

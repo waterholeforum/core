@@ -6,7 +6,7 @@ namespace Waterhole\Models\Concerns;
 
 use Illuminate\Http\UploadedFile;
 use Intervention\Image\Encoders\PngEncoder;
-use Intervention\Image\Image;
+use Intervention\Image\Interfaces\ImageInterface;
 use Waterhole\Models\Attributes\FileAttribute;
 
 /**
@@ -20,7 +20,7 @@ use Waterhole\Models\Attributes\FileAttribute;
  *   a hex color (eg. `svg:tabler-heart` or `svg:tabler-heart:ff0000`)
  * - `file`, where `value` is the path to an image file
  *
- * @property string $icon
+ * @property ?string $icon
  * @property ?string $icon_file The path to the icon file, if the icon is the
  *   `file` type.
  */
@@ -64,7 +64,9 @@ trait HasIcon
         return $this->fileAttribute(
             attribute: 'icon_file',
             directory: 'icons',
-            encodeImage: fn(Image $image) => $image->scaleDown(50, 50)->encode(new PngEncoder()),
+            encodeImage: fn(ImageInterface $image) => $image
+                ->scaleDown(50, 50)
+                ->encode(new PngEncoder()),
         );
     }
 

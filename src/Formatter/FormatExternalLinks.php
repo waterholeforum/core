@@ -46,7 +46,7 @@ class FormatExternalLinks
             if (!str_starts_with($url, $baseUrl) && !str_starts_with($url, $basePath)) {
                 $attributes['target'] = '_blank';
 
-                if (!static::isAllowlisted($url, $nofollowAllowlist)) {
+                if (!self::isAllowlisted($url, $nofollowAllowlist)) {
                     $attributes['rel'] = $nofollowRel;
                 }
             }

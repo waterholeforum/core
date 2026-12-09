@@ -29,7 +29,7 @@ class IndexNav extends Component
             ->with('content')
             ->inSiblingOrder()
             ->get()
-            ->filter(fn(Structure $node) => $node->content);
+            ->filter(fn(Structure $node) => $node->content !== null);
 
         $this->nav = collect([
             new NavLink(
@@ -63,15 +63,15 @@ class IndexNav extends Component
         ]);
 
         // Filter out headings with no items after them
-        $this->nav = $this->nav->filter(function ($item, $i) {
-            if ($item instanceof NavHeading) {
-                return isset($this->nav[$i + 1]) && !$this->nav[$i + 1] instanceof NavHeading;
-            }
+        $this->nav = $this->nav
+            ->filter(function ($item, $i) {
+                if ($item instanceof NavHeading) {
+                    return isset($this->nav[$i + 1]) && !$this->nav[$i + 1] instanceof NavHeading;
+                }
 
-            return true;
-        });
-
-        $this->nav->push(new IndexFooter());
+                return true;
+            })
+            ->concat([new IndexFooter()]);
     }
 
     public function render()

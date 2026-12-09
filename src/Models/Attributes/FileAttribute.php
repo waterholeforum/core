@@ -11,9 +11,9 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Intervention\Image\Encoders\PngEncoder;
-use Intervention\Image\Image as ImageObject;
 use Intervention\Image\ImageManager;
 use Intervention\Image\Interfaces\EncodedImageInterface;
+use Intervention\Image\Interfaces\ImageInterface;
 use Intervention\Image\Laravel\Facades\Image;
 
 use function Waterhole\is_absolute_url;
@@ -41,9 +41,10 @@ class FileAttribute
         $this->storeRawFile($file);
     }
 
-    public function uploadImage(ImageObject $image): void
+    public function uploadImage(ImageInterface $image): void
     {
-        $encoder = $this->encodeImage ?? fn(ImageObject $image) => $image->encode(new PngEncoder());
+        $encoder =
+            $this->encodeImage ?? fn(ImageInterface $image) => $image->encode(new PngEncoder());
 
         $this->storeImage($image, $encoder);
     }
@@ -78,7 +79,7 @@ class FileAttribute
         $this->storeFileContents($file->getContent(), $file->extension());
     }
 
-    protected function storeImage(ImageObject $image, Closure $encode): void
+    protected function storeImage(ImageInterface $image, Closure $encode): void
     {
         if (extension_loaded('exif')) {
             $image->orient();

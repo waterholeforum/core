@@ -14,7 +14,6 @@ use Waterhole\Formatter\HeadingSlugs;
 use Waterhole\Models\Comment;
 use Waterhole\Models\Group;
 use Waterhole\Models\Mention;
-use Waterhole\Models\Model;
 use Waterhole\Models\Post;
 use Waterhole\Models\Upload;
 use Waterhole\Models\User;
@@ -37,8 +36,8 @@ use Waterhole\Models\User;
  *   for the current user.
  * @property string $parsed_body The intermediary parsed XML document.
  * @property-read string $body_text The parsed body with formatting removed.
- * @property-read \Illuminate\Database\Eloquent\Collection $mentions
- * @property-read \Illuminate\Database\Eloquent\Collection $attachments
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Mention> $mentions
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Upload> $attachments
  */
 trait HasBody
 {
@@ -59,7 +58,7 @@ trait HasBody
         // and `updated` handlers instead of using the `saved` event, because we
         // want this to run as early as possible.
 
-        $onSave = function (Model $model) {
+        $onSave = function (self $model) {
             if (!$model->wasRecentlyCreated && !$model->wasChanged('body')) {
                 return;
             }
@@ -119,7 +118,7 @@ trait HasBody
         static::created($onSave);
         static::updated($onSave);
 
-        $onDelete = function (Model $model) {
+        $onDelete = function (self $model) {
             $model->mentions()->delete();
             $model->attachments()->detach();
         };
@@ -133,6 +132,8 @@ trait HasBody
 
     /**
      * Relationship with the mentionables that were mentioned in the body.
+     *
+     * @return MorphMany<Mention, $this>
      */
     public function mentions(): MorphMany
     {
@@ -141,6 +142,8 @@ trait HasBody
 
     /**
      * Relationship with the uploads that were attached in the body.
+     *
+     * @return MorphToMany<Upload, $this>
      */
     public function attachments(): MorphToMany
     {

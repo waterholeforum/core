@@ -37,22 +37,23 @@ use Waterhole\View\TurboStream;
  * @property int $id
  * @property int $channel_id
  * @property null|int $user_id
- * @property null|string $title
+ * @property null|string|\Illuminate\Support\HtmlString $title HTML when highlighted in search results.
  * @property null|string $slug
  * @property null|\Carbon\Carbon $created_at
  * @property null|\Carbon\Carbon $edited_at
  * @property null|\Carbon\Carbon $last_activity_at
  * @property int $comment_count
  * @property int $score
+ * @property float $hotness
  * @property bool $is_locked
  * @property null|int $answer_id
  * @property null|PinnedScope $pinned_scope
  * @property-read Channel $channel
  * @property-read null|User $user
  * @property-read null|User $deletedBy
- * @property-read \Illuminate\Database\Eloquent\Collection $comments
- * @property-read \Illuminate\Database\Eloquent\Collection $unreadComments
- * @property-read \Illuminate\Database\Eloquent\Collection $tags
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Comment> $comments
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Comment> $unreadComments
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Tag> $tags
  * @property-read null|Comment $lastComment
  * @property-read null|PostUser $userState
  * @property-read null|Comment $answer
@@ -147,7 +148,7 @@ class Post extends Model
         // Send out a "new post" notification to all followers of this post's
         // channel, except for the user who created the post.
         Notification::send(
-            $this->channel->followedBy->except($this->user_id),
+            $this->channel->followedBy->except(array_filter([$this->user_id])),
             new NewPostNotification($this),
         );
     }
@@ -168,6 +169,8 @@ class Post extends Model
 
     /**
      * Query posts that are unread for the current user.
+     *
+     * @param Builder<self> $query
      */
     #[Scope]
     protected function unread(Builder $query)
@@ -179,6 +182,8 @@ class Post extends Model
 
     /**
      * Scope to select count of comments that are unread.
+     *
+     * @param Builder<self> $query
      */
     #[Scope]
     protected function withUnreadCommentsCount(Builder $query): void
@@ -199,6 +204,8 @@ class Post extends Model
 
     /**
      * Relationship with the post's channel.
+     *
+     * @return BelongsTo<Channel, $this>
      */
     public function channel(): BelongsTo
     {
@@ -207,6 +214,8 @@ class Post extends Model
 
     /**
      * Relationship with the post's author.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
@@ -215,6 +224,8 @@ class Post extends Model
 
     /**
      * Relationship with the post's comments.
+     *
+     * @return HasMany<Comment, $this>
      */
     public function comments(): HasMany
     {
@@ -223,6 +234,8 @@ class Post extends Model
 
     /**
      * Relationship with the post's most recent comment.
+     *
+     * @return HasOne<Comment, $this>
      */
     public function lastComment(): HasOne
     {
@@ -231,6 +244,8 @@ class Post extends Model
 
     /**
      * Relationship with the post's answer comment.
+     *
+     * @return BelongsTo<Comment, $this>
      */
     public function answer(): BelongsTo
     {
@@ -239,12 +254,17 @@ class Post extends Model
 
     /**
      * Relationship with the post's tags.
+     *
+     * @return BelongsToMany<Tag, $this>
      */
     public function tags(): BelongsToMany
     {
         return $this->belongsToMany(Tag::class);
     }
 
+    /**
+     * @param Builder<self> $query
+     */
     #[Scope]
     protected function visible(Builder $query, ?User $user): void
     {

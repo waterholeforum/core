@@ -35,14 +35,14 @@ class FormatterServiceProvider extends ServiceProvider
                 $config->rootRules->enableAutoLineBreaks();
                 $config->urlConfig->allowScheme('mailto');
                 $config->urlConfig->allowScheme('upload');
-                $config->Escaper;
-                $config->Autoemail;
-                $config->Autolink;
-                $config->Litedown;
-                $config->PipeTables;
-                $config->TaskLists;
-                $config->Autovideo;
-                $config->Autoimage;
+                $config->plugins->load('Escaper');
+                $config->plugins->load('Autoemail');
+                $config->plugins->load('Autolink');
+                $config->plugins->load('Litedown');
+                $config->plugins->load('PipeTables');
+                $config->plugins->load('TaskLists');
+                $config->plugins->load('Autovideo');
+                $config->plugins->load('Autoimage');
 
                 $this->configureEmoji($config);
             });

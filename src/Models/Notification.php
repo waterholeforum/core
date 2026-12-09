@@ -29,6 +29,7 @@ use Waterhole\Notifications\Notification as NotificationTemplate;
  * @property null|\Carbon\Carbon $updated_at
  * @property null|\Carbon\Carbon $read_at
  * @property-read null|NotificationTemplate $template
+ * @property-read User $notifiable
  * @property-read null|User $sender
  * @property-read null|Model $group
  * @property-read null|Model $content
@@ -45,6 +46,8 @@ class Notification extends DatabaseNotification
     /**
      * Relationship with the user whose action caused the notification to be
      * sent.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function sender(): BelongsTo
     {
@@ -53,6 +56,8 @@ class Notification extends DatabaseNotification
 
     /**
      * Relationship with the notification's group.
+     *
+     * @return MorphTo<\Illuminate\Database\Eloquent\Model, $this>
      */
     public function group(): MorphTo
     {
@@ -61,6 +66,8 @@ class Notification extends DatabaseNotification
 
     /**
      * Relationship with the notification's content.
+     *
+     * @return MorphTo<\Illuminate\Database\Eloquent\Model, $this>
      */
     public function content(): MorphTo
     {
@@ -69,6 +76,8 @@ class Notification extends DatabaseNotification
 
     /**
      * Query notifications that have the same recipient, type, and group as a notification.
+     *
+     * @param Builder<self> $query
      */
     #[Scope]
     protected function groupedWith(Builder $query, Notification $notification): void

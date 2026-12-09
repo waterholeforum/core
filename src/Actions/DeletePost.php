@@ -9,6 +9,9 @@ use Waterhole\Models\Model;
 use Waterhole\Models\Post;
 use Waterhole\Models\User;
 
+/**
+ * @extends Action<Post>
+ */
 class DeletePost extends Action
 {
     public bool $confirm = true;

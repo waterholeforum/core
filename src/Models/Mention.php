@@ -13,18 +13,24 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * @property string $mentionable_type
  * @property int $mentionable_id
  * @property null|\Illuminate\Database\Eloquent\Model $content
- * @property null|\Illuminate\Database\Eloquent\Model $mentionable
+ * @property null|User|Group $mentionable
  */
 class Mention extends Model
 {
     public $timestamps = false;
     public $incrementing = false;
 
+    /**
+     * @return MorphTo<\Illuminate\Database\Eloquent\Model, $this>
+     */
     public function content(): MorphTo
     {
         return $this->morphTo();
     }
 
+    /**
+     * @return MorphTo<\Illuminate\Database\Eloquent\Model, $this>
+     */
     public function mentionable(): MorphTo
     {
         return $this->morphTo();

@@ -10,6 +10,9 @@ use Illuminate\View\View;
 use Waterhole\Models\Model;
 use Waterhole\Models\User;
 
+/**
+ * @extends Action<User>
+ */
 class DeleteUser extends Action
 {
     public bool $confirm = true;
@@ -64,7 +67,7 @@ class DeleteUser extends Action
 
         // If the action was initiated from the user's page, we can't send the
         // user back there. Instead, send them to the forum index.
-        if (str_starts_with(request('return'), $models[0]->url)) {
+        if (str_starts_with((string) request('return'), $models[0]->url)) {
             return redirect('/');
         }
     }

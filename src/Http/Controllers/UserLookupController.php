@@ -129,7 +129,7 @@ class UserLookupController extends Controller
                 ->take(static::LIMIT)
                 ->get()
                 ->map(function (User $user) use ($post): array {
-                    $commentId = $post ? $user->comment_id : null;
+                    $commentId = $post ? $user->getAttribute('comment_id') : null;
 
                     return [
                         'id' => $user->id,
@@ -202,7 +202,7 @@ class UserLookupController extends Controller
         if ($groupResults->isNotEmpty()) {
             $usersCounts = DB::table('group_user')
                 ->selectRaw('group_id, COUNT(*) as users_count')
-                ->whereIn('group_id', $groupResults->modelKeys())
+                ->whereIn('group_id', $groupResults->pluck('id'))
                 ->groupBy('group_id')
                 ->pluck('users_count', 'group_id');
 

@@ -28,6 +28,8 @@ trait ReceivesPermissions
 
     /**
      * Relationship with the permission records granted to this model.
+     *
+     * @return MorphMany<Permission, $this>
      */
     public function permissions(): MorphMany
     {

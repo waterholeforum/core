@@ -41,6 +41,7 @@ class NotificationController extends Controller
             );
 
         $notifications = Notification::from('notifications')
+            // @phpstan-ignore method.notFound (macro registered by staudenmeir/laravel-cte)
             ->withExpression('notifications', $query)
             ->with('content')
             ->where('r', 1)

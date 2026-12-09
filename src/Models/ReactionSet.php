@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property bool $allow_multiple
  * @property \Carbon\Carbon $created_at
  * @property \Carbon\Carbon $updated_at
- * @property-read \Illuminate\Database\Eloquent\Collection $reactionTypes
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, ReactionType> $reactionTypes
  * @property-read string $edit_url
  */
 class ReactionSet extends Model
@@ -28,6 +28,9 @@ class ReactionSet extends Model
         'allow_custom' => 'bool',
     ];
 
+    /**
+     * @return HasMany<ReactionType, $this>
+     */
     public function reactionTypes(): HasMany
     {
         return $this->hasMany(ReactionType::class)->inverse('reactionSet')->orderBy('position');
@@ -40,6 +43,9 @@ class ReactionSet extends Model
         ]))->shouldCache();
     }
 
+    /**
+     * @return Collection<int, static>
+     */
     private static function defaults(): Collection
     {
         return once(
@@ -52,11 +58,11 @@ class ReactionSet extends Model
 
     public static function defaultPosts(): ?static
     {
-        return static::defaults()->firstWhere('is_default_posts', true);
+        return self::defaults()->firstWhere('is_default_posts', true);
     }
 
     public static function defaultComments(): ?static
     {
-        return static::defaults()->firstWhere('is_default_comments', true);
+        return self::defaults()->firstWhere('is_default_comments', true);
     }
 }

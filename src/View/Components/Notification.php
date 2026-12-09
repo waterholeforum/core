@@ -15,7 +15,7 @@ class Notification extends Component
 
     public function shouldRender()
     {
-        return $this->notification->template;
+        return (bool) $this->notification->template;
     }
 
     public function render()

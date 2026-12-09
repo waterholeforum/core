@@ -23,11 +23,17 @@ use Waterhole\Models\Support\MorphTypeCache;
  */
 class Bookmark extends Model
 {
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return MorphTo<\Illuminate\Database\Eloquent\Model, $this>
+     */
     public function content(): MorphTo
     {
         return $this->morphTo();
@@ -61,6 +67,8 @@ class Bookmark extends Model
 
     /**
      * Scope to bookmarks where content is visible to the given user.
+     *
+     * @param Builder<self> $query
      */
     #[Scope]
     protected function visible(Builder $query, ?User $user): void
@@ -81,7 +89,7 @@ class Bookmark extends Model
 
         $query->whereHasMorph('content', $classes, function (Builder $query) use ($user) {
             if ($query->hasNamedScope('visible')) {
-                $query->visible($user);
+                $query->scopes(['visible' => [$user]]);
             }
         });
     }

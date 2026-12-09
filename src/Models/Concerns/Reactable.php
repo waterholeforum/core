@@ -18,6 +18,8 @@ trait Reactable
 {
     /**
      * Relationship with the reactions for this model.
+     *
+     * @return MorphMany<Reaction, $this>
      */
     public function reactions(): MorphMany
     {
@@ -27,6 +29,8 @@ trait Reactable
     /**
      * Relationship with the reaction types for this model, including the
      * count for each type and whether the current user has reacted.
+     *
+     * @return HasManyThrough<ReactionType, Reaction, $this>
      */
     public function reactionCounts(): HasManyThrough
     {
@@ -78,7 +82,7 @@ trait Reactable
      */
     public function recalculateScore(): static
     {
-        $this->score = $this
+        $this->score = (int) $this
             ->reactions()
             ->join('reaction_types', 'reaction_types.id', '=', 'reaction_type_id')
             ->sum('reaction_types.score');
