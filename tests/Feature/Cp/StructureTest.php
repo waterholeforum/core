@@ -214,6 +214,20 @@ describe('structure hierarchy', function () {
 
         $this->get($channel->url)->assertOk()->assertSeeInOrder(['Parent', 'Child']);
     });
+
+    test('unlisted items hide their descendants from listings', function () {
+        $listed = Page::factory()->public()->create();
+        $unlisted = Page::factory()->public()->create();
+        $child = Channel::factory()->public()->create();
+        $grandchild = Page::factory()->public()->create();
+
+        $listed->structure->update(['is_listed' => true]);
+        $unlisted->structure->update(['is_listed' => false]);
+        $child->structure->update(['parent_id' => $unlisted->structure->id, 'is_listed' => true]);
+        $grandchild->structure->update(['parent_id' => $child->structure->id, 'is_listed' => true]);
+
+        expect(Structure::listed()->pluck('id')->all())->toBe([$listed->structure->id]);
+    });
 });
 
 describe('cp channels', function () {

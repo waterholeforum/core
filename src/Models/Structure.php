@@ -86,13 +86,15 @@ class Structure extends Model
     #[Scope]
     protected function listed(Builder $query): void
     {
-        $query->where(
-            'is_listed',
-            true,
-        )->whereDoesntHave('ancestors', fn(Builder $query) => $query->withoutGlobalScopes()->where(
-            'is_listed',
-            false,
-        ));
+        // Exclude every node within an unlisted subtree. MariaDB doesn't support
+        // correlated recursive subqueries, so we avoid whereDoesntHave('ancestors').
+        $query->whereNotIn(
+            'id',
+            self::query()
+                ->withoutGlobalScopes()
+                ->treeOf(fn(Builder $query) => $query->where('is_listed', false))
+                ->select('id'),
+        );
     }
 
     public function isListed(): bool
