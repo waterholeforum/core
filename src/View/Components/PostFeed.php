@@ -35,9 +35,10 @@ class PostFeed extends Component
             'channel' => $this->channel,
         ]);
 
-        $pinned = $this->header['pinned'] ?? null;
+        $pinned = collect($this->header)
+            ->first(fn($component) => $component instanceof PostFeedPinned);
 
-        if ($pinned instanceof PostFeedPinned) {
+        if ($pinned) {
             $feed->exclude($pinned->posts);
         }
 
