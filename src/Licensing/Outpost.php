@@ -54,7 +54,7 @@ class Outpost
             }
 
             $expiry = match ($json['status']) {
-                429 => now()->addSeconds($e->response->header('Retry-After')[0]),
+                429 => now()->addSeconds(max((int) $e->response->header('Retry-After'), 60)),
                 default => now()->addMinutes(5),
             };
 
