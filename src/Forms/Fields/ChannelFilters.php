@@ -109,16 +109,6 @@ class ChannelFilters extends Field
             return;
         }
 
-        $filters = $request->validated('filters');
-        $available = array_map(fn($filter) => $filter::class, $this->availableFilters);
-        $registered = resolve(PostFilters::class)->values();
-
-        foreach ($this->model->getOriginal('filters') ?? [] as $position => $filter) {
-            if (in_array($filter, $registered) && !in_array($filter, $available)) {
-                array_splice($filters, min($position, count($filters)), 0, [$filter]);
-            }
-        }
-
-        $this->model->filters = $filters;
+        $this->model->filters = $request->validated('filters');
     }
 }

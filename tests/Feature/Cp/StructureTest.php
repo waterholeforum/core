@@ -297,49 +297,6 @@ describe('cp channels', function () {
             ->assertSeeText('Answered');
     });
 
-    test('retain dormant answer filters while editing visible filters', function () {
-        $channel = Channel::factory()
-            ->public()
-            ->create([
-                'answerable' => false,
-                'filters' => [
-                    Newest::class,
-                    Unanswered::class,
-                    Top::class,
-                    Answered::class,
-                    Oldest::class,
-                ],
-            ]);
-
-        $this
-            ->actingAs(cpStructureAdmin())
-            ->put(route('waterhole.cp.structure.channels.update', $channel), [
-                'name' => $channel->name,
-                'slug' => $channel->slug,
-                'icon' => ['type' => null],
-                'ignore' => 0,
-                'answerable' => 1,
-                'show_similar_posts' => 0,
-                'require_approval_posts' => 0,
-                'require_approval_comments' => 0,
-                'custom_filters' => 1,
-                'filters' => [Oldest::class, Newest::class],
-            ])
-            ->assertRedirect(route('waterhole.cp.structure'));
-
-        expect($channel->fresh()->filters)->toBe([
-            Oldest::class,
-            Unanswered::class,
-            Newest::class,
-            Answered::class,
-        ]);
-
-        $this
-            ->get(route('waterhole.cp.structure.channels.edit', $channel))
-            ->assertOk()
-            ->assertSeeInOrder(['Oldest', 'Unanswered', 'Newest', 'Answered']);
-    });
-
     test('delete channel', function () {
         $channel = Channel::factory()->public()->create();
         $node = $channel->structure;
