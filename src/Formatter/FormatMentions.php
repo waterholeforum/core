@@ -132,7 +132,7 @@ abstract class FormatMentions
             return false;
         }
 
-        $tag->setAttribute('id', $model->id);
+        $tag->setAttribute('id', (string) $model->id);
         $tag->setAttribute('name', $model->name);
 
         return true;
@@ -167,10 +167,10 @@ abstract class FormatMentions
                 return $attributes;
             }
 
+            $mentions = $model?->getRelationValue('mentions')?->loadMissing('mentionable');
+
             if ($type === static::TYPE_USER) {
-                $user = $model
-                    ?->mentions
-                    ->loadMissing('mentionable')
+                $user = $mentions
                     ?->where('mentionable_type', (new User())->getMorphClass())
                     ->firstWhere('mentionable_id', $attributes['id'])
                     ?->mentionable;
@@ -187,9 +187,7 @@ abstract class FormatMentions
             }
 
             if ($type === static::TYPE_GROUP) {
-                $group = $model
-                    ?->mentions
-                    ->loadMissing('mentionable')
+                $group = $mentions
                     ?->where('mentionable_type', (new Group())->getMorphClass())
                     ->firstWhere('mentionable_id', $attributes['id'])
                     ?->mentionable;

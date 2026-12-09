@@ -47,17 +47,22 @@ abstract class FormatUploads
         $xml = Utils::replaceAttributes($xml, 'IMG', function ($attributes) use ($context) {
             if (str_starts_with($attributes['src'], static::PROTOCOL)) {
                 $filename = substr($attributes['src'], strlen(static::PROTOCOL));
-                if ($upload = $context?->model?->attachments->firstWhere('filename', $filename)) {
+                if (
+                    $upload = $context
+                        ?->model
+                        ?->getRelationValue('attachments')
+                        ?->firstWhere('filename', $filename)
+                ) {
                     $attributes['width'] = $upload->width;
                     $attributes['height'] = $upload->height;
                 }
             }
-            $attributes['src'] = static::expandUrl($attributes['src']);
+            $attributes['src'] = self::expandUrl($attributes['src']);
             return $attributes;
         });
 
         $xml = Utils::replaceAttributes($xml, 'URL', function ($attributes) {
-            $attributes['url'] = static::expandUrl($attributes['url']);
+            $attributes['url'] = self::expandUrl($attributes['url']);
             return $attributes;
         });
     }

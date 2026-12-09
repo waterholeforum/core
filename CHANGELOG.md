@@ -33,6 +33,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Choose whether a structure item is listed from its edit form
 
+### Fixed
+
+- Fix mentions and images making user bios, channel descriptions, and link descriptions render blank
+
 ## [0.7.3] - 2026-11-10
 
 ### Security

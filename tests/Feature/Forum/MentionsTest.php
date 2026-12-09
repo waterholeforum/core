@@ -261,6 +261,13 @@ describe('mention rendering', function () {
         expect($outsiderHtml)->toContain('mention--group');
         expect($outsiderHtml)->not->toContain('mention--self');
     });
+
+    test('mentions render in formatted fields without a body', function () {
+        User::factory()->create(['name' => 'Alice']);
+        $user = User::factory()->create(['bio' => 'Thanks @Alice']);
+
+        expect((string) $user->bio_html)->toContain('Thanks')->toContain('Alice');
+    });
 });
 
 describe('user lookup', function () {
