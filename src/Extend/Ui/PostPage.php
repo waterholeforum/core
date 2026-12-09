@@ -12,6 +12,7 @@ use Waterhole\View\Components\PostBreadcrumbs;
 use Waterhole\View\Components\PostNotifications;
 use Waterhole\View\Components\PostTagsSummary;
 use Waterhole\View\Components\PostTitle;
+use Waterhole\View\Components\RelatedPosts;
 
 /**
  * Components rendered on the post show page.
@@ -24,7 +25,16 @@ class PostPage
     public ComponentList $header;
     public ComponentList $sidebar;
     public ComponentList $middle;
+
+    /**
+     * Components rendered after the comments, on the last page of comments.
+     */
     public ComponentList $bottom;
+
+    /**
+     * Components rendered at the end of the page, below the comment composer.
+     */
+    public ComponentList $footer;
 
     public function __construct()
     {
@@ -40,5 +50,7 @@ class PostPage
         $this->middle = (new ComponentList())->add(PostAnswer::class, 'answer');
 
         $this->bottom = (new ComponentList())->add(CommentsLocked::class, 'locked');
+
+        $this->footer = (new ComponentList())->add(RelatedPosts::class, 'related-posts');
     }
 }

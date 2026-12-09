@@ -18,7 +18,7 @@
 
 .composer:not(.is-static) {
   background: hsl(var(--palette-bg-hsl) / 0.9);
-  box-shadow: 0 10px 30px 40px hsl(var(--palette-bg-hsl) / 0.9);
+  transition: box-shadow var(--transition-duration);
   position: sticky;
   bottom: calc(
     max(min(var(--space-gutter), var(--space-lg)), var(--safe-area-bottom)) +
@@ -26,6 +26,10 @@
   );
   margin-bottom: 1px;
   z-index: var(--z-index-floating);
+
+  &.is-stuck {
+    box-shadow: 0 10px 30px 40px hsl(var(--palette-bg-hsl) / 0.9);
+  }
 
   &.is-open {
     z-index: calc(var(--z-index-header) + 1);

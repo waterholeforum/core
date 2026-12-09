@@ -12,6 +12,7 @@ use Waterhole\Actions\MoveToChannel;
 use Waterhole\Actions\Pin;
 use Waterhole\Actions\TrashPost;
 use Waterhole\Database\Seeders\GroupsSeeder;
+use Waterhole\Layouts\ListLayout;
 use Waterhole\Models\Channel;
 use Waterhole\Models\Comment;
 use Waterhole\Models\Enums\PinnedScope;
@@ -21,6 +22,7 @@ use Waterhole\Models\PostDraft;
 use Waterhole\Models\User;
 use Waterhole\Providers\RouteServiceProvider;
 use Waterhole\Providers\SearchServiceProvider;
+use Waterhole\Search\EngineInterface;
 use Waterhole\Search\LikeSearchEngine;
 
 uses(RefreshDatabase::class);
@@ -145,6 +147,177 @@ describe('create post', function () {
             ->assertOk()
             ->assertSeeText($title)
             ->assertSeeText('This body excerpt should appear in the similar posts list.');
+    });
+});
+
+describe('related posts', function () {
+    beforeEach(function () {
+        configureSearchEngine(LikeSearchEngine::class);
+
+        $this->channel = Channel::factory()->public()->create(['show_related_posts' => true]);
+    });
+
+    test('renders same-channel title and body matches with the channel excerpts', function () {
+        $channel = Channel::factory()
+            ->public()
+            ->create([
+                'show_related_posts' => true,
+                'layout_config' => [ListLayout::class => ['show_excerpt' => true]],
+            ]);
+        $otherChannel = Channel::factory()->public()->create();
+        $title = 'How should related discussions be selected?';
+
+        $titleMatch = Post::factory()->for($channel)->create([
+            'title' => $title,
+            'body' => 'Title match excerpt.',
+        ]);
+        $bodyMatch = Post::factory()->for($channel)->create([
+            'title' => 'A match found in the body',
+            'body' => "Body match excerpt containing: $title",
+        ]);
+        Post::factory()->for($channel)->create([
+            'title' => null,
+            'body' => "Untitled match excerpt containing: $title",
+        ]);
+        Post::factory()->for($otherChannel)->create([
+            'title' => $title,
+            'body' => 'Other channel excerpt.',
+        ]);
+        $post = Post::factory()->for($channel)->create(['title' => $title]);
+
+        $this
+            ->get($post->url)
+            ->assertOk()
+            ->assertSeeInOrder(['id="composer"', 'Related Posts'], false)
+            ->assertSeeText($titleMatch->title)
+            ->assertSeeText('Title match excerpt.')
+            ->assertSeeText($bodyMatch->title)
+            ->assertSeeText('Body match excerpt containing:')
+            ->assertDontSeeText('Untitled match excerpt')
+            ->assertDontSeeText('Other channel excerpt.');
+    });
+
+    test('renders only three results after excluding the current post', function () {
+        $title = 'A title shared by several discussions';
+
+        foreach (range(1, 4) as $number) {
+            Post::factory()->for($this->channel)->create(['title' => "$title result $number"]);
+        }
+
+        $post = Post::factory()->for($this->channel)->create(['title' => $title]);
+
+        $response = $this->get($post->url)->assertOk()->assertSeeText('Related Posts');
+
+        expect(substr_count($response->getContent(), 'post-list-item card__row'))->toBe(3);
+        $response->assertDontSeeText("$title result 1");
+    });
+
+    test('caches matches across views but shows current titles', function () {
+        $title = 'A cached related posts title';
+        $match = Post::factory()->for($this->channel)->create(['title' => "$title, first"]);
+        $post = Post::factory()->for($this->channel)->create(['title' => $title]);
+
+        $this->get($post->url)->assertOk()->assertSeeText($match->title);
+
+        $match->update(['title' => 'Renamed match']);
+        $newMatch = Post::factory()->for($this->channel)->create(['title' => "$title, again"]);
+
+        $this
+            ->get($post->url)
+            ->assertOk()
+            ->assertSeeText('Renamed match')
+            ->assertDontSeeText($newMatch->title);
+    });
+
+    test('refreshes matches when the post moves channel', function () {
+        $otherChannel = Channel::factory()->public()->create(['show_related_posts' => true]);
+        $title = 'A related posts title that moves channel';
+        $match = Post::factory()->for($this->channel)->create(['title' => "$title, first"]);
+        $otherMatch = Post::factory()->for($otherChannel)->create(['title' => "$title, other"]);
+        $post = Post::factory()->for($this->channel)->create(['title' => $title]);
+
+        $this->get($post->url)->assertOk()->assertSeeText($match->title);
+
+        $post->update(['channel_id' => $otherChannel->id]);
+
+        $this
+            ->get($post->fresh()->url)
+            ->assertOk()
+            ->assertSeeText($otherMatch->title)
+            ->assertDontSeeText($match->title);
+    });
+
+    test('drops cached matches that have since been deleted', function () {
+        $title = 'A related posts title that will be deleted';
+        $match = Post::factory()->for($this->channel)->create(['title' => "$title, deleted"]);
+        $post = Post::factory()->for($this->channel)->create(['title' => $title]);
+
+        $this->get($post->url)->assertOk()->assertSeeText($match->title);
+
+        $match->delete();
+
+        $this->get($post->url)->assertOk()->assertDontSeeText('Related Posts');
+    });
+
+    test('renders nothing when the current post is the only result', function () {
+        $post = Post::factory()->for($this->channel)->create([
+            'title' => 'A uniquely matching discussion title',
+        ]);
+
+        $this->get($post->url)->assertOk()->assertDontSeeText('Related Posts');
+    });
+
+    test('renders the post when search fails', function () {
+        Post::factory()->for($this->channel)->create(['title' => 'Related search topic']);
+        $post = Post::factory()->for($this->channel)->create(['title' => 'Search topic']);
+
+        $this
+            ->mock(EngineInterface::class)
+            ->shouldReceive('search')
+            ->andThrow(new RuntimeException('Search is down'));
+
+        $this
+            ->get($post->url)
+            ->assertOk()
+            ->assertSeeText('Search topic')
+            ->assertDontSeeText('Related Posts');
+    });
+
+    test('renders nothing for an untitled post', function () {
+        Post::factory()->for($this->channel)->create(['title' => 'An unrelated title']);
+        $post = Post::factory()->for($this->channel)->create(['title' => null]);
+
+        $this->get($post->url)->assertOk()->assertDontSeeText('Related Posts');
+    });
+
+    test('renders nothing when the setting is disabled', function () {
+        $channel = Channel::factory()->public()->create(['show_related_posts' => false]);
+        $title = 'A matching title with recommendations disabled';
+        Post::factory()->for($channel)->create(['title' => $title]);
+        $post = Post::factory()->for($channel)->create(['title' => $title]);
+
+        $this->get($post->url)->assertOk()->assertDontSeeText('Related Posts');
+    });
+
+    test('renders nothing when search is not configured', function () {
+        configureSearchEngine(null);
+
+        $title = 'A matching title without a search engine';
+        Post::factory()->for($this->channel)->create(['title' => $title]);
+        $post = Post::factory()->for($this->channel)->create(['title' => $title]);
+
+        $this->get($post->url)->assertOk()->assertDontSeeText('Related Posts');
+    });
+
+    test('renders on later pages', function () {
+        $title = 'A related posts title on a later page';
+        Post::factory()->for($this->channel)->create(['title' => $title]);
+        $post = Post::factory()->for($this->channel)->create(['title' => $title]);
+
+        $this
+            ->get($post->url . '?page=2')
+            ->assertOk()
+            ->assertSeeText('Related Posts');
     });
 });
 

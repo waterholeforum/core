@@ -225,12 +225,17 @@ describe('cp channels', function () {
                 'ignore' => 0,
                 'answerable' => 0,
                 'show_similar_posts' => 0,
+                'show_related_posts' => 1,
                 'require_approval_posts' => 0,
                 'require_approval_comments' => 0,
             ])
             ->assertRedirect(route('waterhole.cp.structure'));
 
-        $this->assertDatabaseHas('channels', ['name' => 'CP Channel', 'slug' => 'cp-channel']);
+        $this->assertDatabaseHas('channels', [
+            'name' => 'CP Channel',
+            'slug' => 'cp-channel',
+            'show_related_posts' => 1,
+        ]);
     });
 
     test('disable and explain permissions blocked by the parent', function () {
@@ -260,6 +265,7 @@ describe('cp channels', function () {
                 'ignore' => 0,
                 'answerable' => 0,
                 'show_similar_posts' => 0,
+                'show_related_posts' => 1,
                 'require_approval_posts' => 0,
                 'require_approval_comments' => 0,
             ])
@@ -269,6 +275,7 @@ describe('cp channels', function () {
             'id' => $channel->id,
             'name' => 'New',
             'slug' => 'new',
+            'show_related_posts' => 1,
         ]);
     });
 

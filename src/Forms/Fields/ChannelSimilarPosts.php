@@ -33,6 +33,7 @@ class ChannelSimilarPosts extends Field
                             >
                             <span class="stack gap-xxs">
                                 <span>{{ __('waterhole::cp.channel-show-similar-posts-label') }}</span>
+                                <small class="field__description">{{ __('waterhole::cp.channel-show-similar-posts-description') }}</small>
                             </span>
                         </label>
                     </div>

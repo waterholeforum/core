@@ -172,6 +172,8 @@ composer-collapse-button = Collapse
 composer-expand-button = Expand
 composer-submit = Post
 
+related-posts-heading = Related Posts
+
 save-draft-button = Save Draft
 discard-draft-button = Discard Draft
 draft-saving-message = Saving...

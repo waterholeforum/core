@@ -36,6 +36,7 @@ use Waterhole\View\TurboStream;
  * @property bool $ignore
  * @property bool $answerable
  * @property bool $show_similar_posts
+ * @property bool $show_related_posts
  * @property bool $require_approval_posts
  * @property bool $require_approval_comments
  * @property ?array $translations
@@ -72,6 +73,7 @@ class Channel extends Model
         'ignore' => 'bool',
         'answerable' => 'bool',
         'show_similar_posts' => 'bool',
+        'show_related_posts' => 'bool',
         'translations' => 'json',
         'require_approval_posts' => 'bool',
         'require_approval_comments' => 'bool',

@@ -74,6 +74,7 @@ describe('Ui extenders', function () {
             $page->sidebar->add(new HtmlString('Extend Post Sidebar'));
             $page->middle->add(new HtmlString('Extend Post Middle'));
             $page->bottom->add(new HtmlString('Extend Post Bottom'));
+            $page->footer->add(new HtmlString('Extend Post Page Footer'));
         });
 
         extend(function (Extend\Ui\PostFooter $footer) {
@@ -107,6 +108,7 @@ describe('Ui extenders', function () {
             ->assertSeeText('Extend Post Sidebar')
             ->assertSeeText('Extend Post Middle')
             ->assertSeeText('Extend Post Bottom')
+            ->assertSeeText('Extend Post Page Footer')
             ->assertSeeText('Extend Post Footer')
             ->assertSeeText('Extend Comment Header')
             ->assertSeeText('Extend Comment Footer')

@@ -36,6 +36,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Filter posts by Answered or Unanswered in channels with answers enabled
 - Filter post feeds by tag, and change a post's tags with the Edit Tags action
 - Offer to clear filters when a filtered feed has no matching posts
+- Show related posts below a post's comments, enabled per channel
+- Add a `footer` list to the `PostPage` extender for content below the composer
 
 ### Changed
 

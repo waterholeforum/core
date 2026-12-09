@@ -123,6 +123,8 @@
             @endif
 
             <x-waterhole::composer :post="$post" />
+
+            @components(resolve(\Waterhole\Extend\Ui\PostPage::class)->footer, compact('post'))
         </div>
 
         <div
