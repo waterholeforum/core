@@ -38,7 +38,5 @@ trait CreatesStructureChildren
             'parent_id' => $parent->getKey(),
             'position' => Structure::nextPosition($parent->getKey()),
         ]);
-
-        Structure::pruneHiddenPermissions();
     }
 }

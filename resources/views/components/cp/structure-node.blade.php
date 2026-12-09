@@ -80,19 +80,19 @@
     @endunless
 
     @unless ($node->content instanceof Waterhole\Models\StructureHeading)
-        @if ($recipients->contains(Waterhole\Models\Group::GUEST_ID))
+        @if ($isPublic)
             <span class="with-icon text-xs color-muted hide-sm">
                 @icon('tabler-world')
                 {{ __('waterhole::cp.structure-visibility-public-label') }}
             </span>
-        @elseif ($recipients->contains(Waterhole\Models\Group::MEMBER_ID))
+        @elseif ($isMembersOnly)
             <span class="with-icon text-xs color-muted hide-sm">
                 @icon('tabler-user')
                 {{ __('waterhole::cp.structure-visibility-members-label') }}
             </span>
         @else
             <span class="hide-sm">
-                @forelse ($recipients as $group)
+                @forelse ($groups as $group)
                     <x-waterhole::group-badge :group="$group" />
                 @empty
                     <x-waterhole::group-badge

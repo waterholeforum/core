@@ -80,8 +80,5 @@ class GroupStructurePermissions extends Field
     public function saved(FormRequest $request): void
     {
         $this->model->savePermissions($request->validated('permissions'));
-
-        // Remove any permissions that a parent cancels out.
-        Structure::pruneHiddenPermissions();
     }
 }

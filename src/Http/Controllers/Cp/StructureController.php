@@ -20,7 +20,7 @@ class StructureController extends Controller
         $structure = Structure::flattenTree(
             Structure::withoutGlobalScopes()
                 ->tree()
-                ->with(['content', 'permissions.recipient'])
+                ->with('content')
                 ->inSiblingOrder()
                 ->get()
                 ->toTree(),
@@ -49,9 +49,6 @@ class StructureController extends Controller
                         'position' => $move['position'],
                     ]);
             }
-
-            // Remove permissions that the new parent cancels out.
-            Structure::pruneHiddenPermissions();
         });
 
         return redirect()->route('waterhole.cp.structure');

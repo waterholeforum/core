@@ -13,7 +13,6 @@ use Waterhole\Filters\Oldest;
 use Waterhole\Filters\Top;
 use Waterhole\Filters\Unanswered;
 use Waterhole\Models\Channel;
-use Waterhole\Models\Group;
 use Waterhole\Models\Page;
 use Waterhole\Models\Structure;
 use Waterhole\Models\StructureHeading;
@@ -76,38 +75,7 @@ describe('structure hierarchy', function () {
         expect($channel->structure->fresh()->parent_id)->toBe($page->structure->id);
     });
 
-    test('moving beneath a restricted parent narrows access to its groups', function () {
-        $staff = Group::create(['name' => 'Staff']);
-        $other = Group::create(['name' => 'Other']);
-        $page = Page::factory()->create();
-        $page->savePermissions(["group:{$staff->id}" => ['view' => true]]);
-        $channel = Channel::factory()->public()->create();
-
-        $this
-            ->actingAs(cpStructureAdmin())
-            ->post(route('waterhole.cp.structure'), [
-                'order' => json_encode([
-                    ['id' => $page->structure->id, 'parent_id' => null, 'position' => 0],
-                    [
-                        'id' => $channel->structure->id,
-                        'parent_id' => $page->structure->id,
-                        'position' => 0,
-                    ],
-                ]),
-            ])
-            ->assertRedirect(route('waterhole.cp.structure'));
-
-        $permissions = Waterhole::permissions();
-
-        expect($permissions->can($staff, 'view', $channel))->toBeTrue();
-        expect($permissions->can($staff, 'post', $channel))->toBeTrue();
-        expect($permissions->can($other, 'view', $channel))->toBeFalse();
-        expect($channel->structure->permissions()->pluck('recipient_id')->all())->toBe([
-            $staff->id,
-        ]);
-    });
-
-    test('moves never grant access to more users', function () {
+    test('moving out from under a restricted parent restores its own permissions', function () {
         $page = Page::factory()->create(['name' => 'Staff Area']);
         $channel = Channel::factory()->public()->create(['name' => 'Announcements']);
         $move = fn(?int $parentId) => $this
@@ -124,21 +92,22 @@ describe('structure hierarchy', function () {
             ])
             ->assertRedirect(route('waterhole.cp.structure'));
 
-        // Moving beneath a restricted parent removes permissions it cancels out.
         $move($page->structure->id);
 
         expect($channel->structure->fresh()->parent_id)->toBe($page->structure->id);
-        expect($channel->structure->permissions()->exists())->toBeFalse();
-        expect($channel->permissions()->exists())->toBeFalse();
+        expect($channel->fresh()->isPublic())->toBeFalse();
+        $this
+            ->actingAs(cpStructureAdmin())
+            ->get(route('waterhole.cp.structure'))
+            ->assertDontSee('Public');
 
-        // Moving out keeps the restriction.
         $move(null);
 
         expect($channel->structure->fresh()->parent_id)->toBeNull();
-        expect($channel->fresh()->isPublic())->toBeFalse();
+        expect($channel->fresh()->isPublic())->toBeTrue();
     });
 
-    test('restricting a parent removes permissions it cancels out on descendants', function () {
+    test('restricting a parent hides descendants until it is opened again', function () {
         $page = Page::factory()->public()->create(['name' => 'Area']);
         $channel = Channel::factory()->public()->create();
         $channel->structure->update(['parent_id' => $page->structure->id]);
@@ -154,12 +123,11 @@ describe('structure hierarchy', function () {
             ])
             ->assertSessionHasNoErrors();
 
-        expect($channel->structure->permissions()->pluck('recipient_id')->all())->toBe([2]);
+        expect($channel->fresh()->isPublic())->toBeFalse();
 
-        // Opening the parent up again does not expose the channel to guests.
         $page->savePermissions(['group:1' => ['view' => true]]);
 
-        expect($channel->fresh()->isPublic())->toBeFalse();
+        expect($channel->fresh()->isPublic())->toBeTrue();
     });
 
     test('preserve sibling order when promoting children', function () {
@@ -247,36 +215,6 @@ describe('cp channels', function () {
             ->assertRedirect(route('waterhole.cp.structure'));
 
         $this->assertDatabaseHas('channels', ['name' => 'CP Channel', 'slug' => 'cp-channel']);
-    });
-
-    test('cannot grant permissions to groups that cannot view the parent', function () {
-        $parent = Page::factory()->create();
-        $parent->savePermissions(['group:2' => ['view' => true]]);
-
-        $this
-            ->actingAs(cpStructureAdmin())
-            ->post(
-                route('waterhole.cp.structure.channels.store', [
-                    'parent_id' => $parent->structure->id,
-                ]),
-                [
-                    'name' => 'Child Channel',
-                    'slug' => 'child-channel',
-                    'icon' => ['type' => null],
-                    'ignore' => 0,
-                    'answerable' => 0,
-                    'show_similar_posts' => 0,
-                    'require_approval_posts' => 0,
-                    'require_approval_comments' => 0,
-                    'permissions' => ['group:1' => ['view' => 1], 'group:2' => ['view' => 1]],
-                ],
-            )
-            ->assertSessionHasNoErrors();
-
-        $channel = Channel::where('slug', 'child-channel')->firstOrFail();
-
-        expect($channel->structure->parent_id)->toBe($parent->structure->id);
-        expect($channel->structure->permissions()->pluck('recipient_id')->all())->toBe([2]);
     });
 
     test('disable and explain permissions blocked by the parent', function () {

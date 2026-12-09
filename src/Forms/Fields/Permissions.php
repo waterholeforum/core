@@ -46,23 +46,14 @@ class Permissions extends Field
     {
         // @phpstan-ignore method.notFound (the model uses HasPermissions)
         $this->model->savePermissions($request->validated('permissions'));
-
-        // Remove any permissions that a parent cancels out.
-        if ($this->isStructurable()) {
-            Structure::pruneHiddenPermissions();
-        }
-    }
-
-    private function isStructurable(): bool
-    {
-        return (
-            $this->model && in_array(Structurable::class, class_uses_recursive($this->model), true)
-        );
     }
 
     private function resolveParent(): ?Structure
     {
-        if (!$this->isStructurable()) {
+        if (
+            !$this->model
+            || !in_array(Structurable::class, class_uses_recursive($this->model), true)
+        ) {
             return null;
         }
 

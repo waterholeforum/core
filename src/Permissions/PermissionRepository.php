@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Waterhole\Permissions;
 
-use Waterhole\Models\Channel;
 use Waterhole\Models\Concerns\Structurable;
 use Waterhole\Models\Group;
 use Waterhole\Models\Model;
@@ -93,7 +92,8 @@ class PermissionRepository
 
         $permissions = $this->grants($recipient)[$scope->getMorphClass()][$ability] ?? [];
 
-        if ($scope instanceof Channel) {
+        // Abilities on structure content only apply where it is visible.
+        if ($this->isStructurable($scope)) {
             $visible = $this->visibleStructure($recipient)['content'][$scope->getMorphClass()]
             ?? [];
             $permissions = array_intersect_key($permissions, $visible);
