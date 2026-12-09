@@ -24,7 +24,12 @@ class PostFeedPinned extends Component
         $query = Post::withoutTrashed()->whereNotNull('pinned_scope')->whereNot->ignoring();
 
         if ($channel) {
-            $query->whereBelongsTo($channel);
+            // Sub-channel posts are only pinned here if they're pinned everywhere.
+            $query
+                ->whereIn('channel_id', $channel->feedChannelIds())
+                ->where(fn($query) => $query
+                    ->whereBelongsTo($channel)
+                    ->orWhere('pinned_scope', PinnedScope::Global->value));
         } else {
             $query->where('pinned_scope', PinnedScope::Global->value);
             $query->whereDoesntHave('channel', fn($query) => $query->ignoring());

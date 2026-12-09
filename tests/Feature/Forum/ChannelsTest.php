@@ -6,6 +6,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Waterhole\Database\Seeders\GroupsSeeder;
 use Waterhole\Filters\Oldest;
 use Waterhole\Models\Channel;
+use Waterhole\Models\Enums\PinnedScope;
 use Waterhole\Models\Post;
 use Waterhole\Models\Tag;
 use Waterhole\Models\Taxonomy;
@@ -96,6 +97,28 @@ describe('channel feeds', function () {
             ->get(route('waterhole.rss.channel', ['channel' => $parent]))
             ->assertSee('Parent post')
             ->assertDontSee('Child post');
+    });
+
+    test('channel feed pins only global pins from sub-channels', function () {
+        $parent = Channel::factory()->public()->create();
+        $child = Channel::factory()->public()->create();
+        $child->structure->update(['parent_id' => $parent->structure->id]);
+        Post::factory()->for($child)->create([
+            'title' => 'Channel pin',
+            'pinned_scope' => PinnedScope::Channel,
+        ]);
+
+        $this
+            ->get($parent->url)
+            ->assertDontSee('post-feed__pinned', false)
+            ->assertSeeText('Channel pin');
+
+        Post::factory()->for($child)->create([
+            'title' => 'Global pin',
+            'pinned_scope' => PinnedScope::Global,
+        ]);
+
+        $this->get($parent->url)->assertSee(['post-feed__pinned', 'Global pin'], false);
     });
 
     test('channel feed honors configured filters', function () {
