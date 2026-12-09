@@ -19,13 +19,12 @@
             >
                 <ol class="breadcrumb">
                     @foreach ($breadcrumbs as $crumb)
-                        @php($content = $crumb->content)
                         <li @if ($loop->last) aria-current="page" @endif>
                             @if ($loop->last)
-                                {{ $content->name }}
+                                {{ $crumb->content->name }}
                             @else
-                                <a href="{{ $content->url }}">
-                                    {{ $content->name }}
+                                <a href="{{ $crumb->content->url }}">
+                                    {{ $crumb->content->name }}
                                 </a>
                             @endif
                         </li>
