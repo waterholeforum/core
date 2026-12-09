@@ -80,20 +80,14 @@ class Structure extends Model
     }
 
     /**
+     * Limit to nodes that are listed themselves, regardless of their ancestors.
+     *
      * @param Builder<self> $query
      */
     #[Scope]
     protected function listed(Builder $query): void
     {
-        // Exclude every node within an unlisted subtree. MariaDB doesn't support
-        // correlated recursive subqueries, so we avoid whereDoesntHave('ancestors').
-        $query->whereNotIn(
-            'id',
-            self::query()
-                ->withoutGlobalScopes()
-                ->treeOf(fn(Builder $query) => $query->where('is_listed', false))
-                ->select('id'),
-        );
+        $query->where('is_listed', true);
     }
 
     public function isListed(): bool

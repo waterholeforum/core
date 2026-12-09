@@ -183,18 +183,34 @@ describe('structure hierarchy', function () {
         $this->get($channel->url)->assertOk()->assertSeeInOrder(['Parent', 'Child']);
     });
 
-    test('unlisted items hide their descendants from listings', function () {
-        $listed = Page::factory()->public()->create();
-        $unlisted = Page::factory()->public()->create();
-        $child = Channel::factory()->public()->create();
-        $grandchild = Page::factory()->public()->create();
+    test('unlisted pages still list their own children', function () {
+        $page = Page::factory()->public()->create(['name' => 'Hidden Area']);
+        $listed = Channel::factory()->public()->create(['name' => 'Listed Child']);
+        $unlisted = Channel::factory()->public()->create(['name' => 'Unlisted Child']);
+
+        $page->structure->update(['is_listed' => false]);
+        $listed->structure->update(['parent_id' => $page->structure->id, 'is_listed' => true]);
+        $unlisted->structure->update(['parent_id' => $page->structure->id, 'is_listed' => false]);
+
+        $this
+            ->get($page->url)
+            ->assertOk()
+            ->assertSee('Listed Child')
+            ->assertDontSee('Unlisted Child');
+    });
+
+    test('unlisted items are hidden from navigation', function () {
+        $listed = Page::factory()->public()->create(['name' => 'Listed Area']);
+        $unlisted = Page::factory()->public()->create(['name' => 'Unlisted Area']);
 
         $listed->structure->update(['is_listed' => true]);
         $unlisted->structure->update(['is_listed' => false]);
-        $child->structure->update(['parent_id' => $unlisted->structure->id, 'is_listed' => true]);
-        $grandchild->structure->update(['parent_id' => $child->structure->id, 'is_listed' => true]);
 
-        expect(Structure::listed()->pluck('id')->all())->toBe([$listed->structure->id]);
+        $this
+            ->get(route('waterhole.home'))
+            ->assertOk()
+            ->assertSee('Listed Area')
+            ->assertDontSee('Unlisted Area');
     });
 });
 
