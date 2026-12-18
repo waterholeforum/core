@@ -133,19 +133,9 @@ class FullTextSearchEngine extends DatabaseSearchEngine
             return "MATCH ($column) AGAINST (?)";
         }
 
-        $dictionary = match (config('app.locale')) {
-            'es' => 'spanish',
-            'fr' => 'french',
-            'de' => 'german',
-            'it' => 'italian',
-            'pt', 'pt-br' => 'portuguese',
-            'nl' => 'dutch',
-            'ru' => 'russian',
-            default => 'english',
-        };
-
+        // Use the same English dictionary as Laravel's full-text indexes and queries.
         // Untitled posts and the left join's missing comments score NULL,
         // which would otherwise sort first on PostgreSQL.
-        return "COALESCE(ts_rank(to_tsvector('$dictionary', $column), to_tsquery('$dictionary', ?)), 0)";
+        return "COALESCE(ts_rank(to_tsvector('english', $column), to_tsquery('english', ?)), 0)";
     }
 }
