@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Requirements:** Require PHP 8.3 and Laravel 12.74 or later
 - **Permissions:**
     - Replace `Waterhole\Models\PermissionCollection` with `Waterhole\Permissions\PermissionRepository`, which `Waterhole::permissions()` now returns
+    - Remove the `waterhole.permissions` container binding; resolve `PermissionRepository` instead
     - Store `view` permissions for channels, pages, and links on their `Structure` node instead of the content model; use `permissionScope($ability)` to find where an ability is stored
 - **Posts:** Replace the `posts.is_pinned` column with `pinned_scope` (a `PinnedScope` enum of `channel` or `global`)
 - **Home page:** Remove `IndexController::home()` and the `MaybeRequireLogin` middleware. The home route renders `waterhole::forum.home` directly, and guests are no longer redirected to log in when nothing is public. To require login, replace the `home` route using the `ForumRoutes` extender with the `waterhole.auth` middleware
