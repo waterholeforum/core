@@ -25,11 +25,7 @@ class FullTextSearchEngine extends DatabaseSearchEngine
                 'comments' => 'comments.body',
             ];
 
-            foreach ($columns as $field => $column) {
-                if (!in_array($field, $in)) {
-                    continue;
-                }
-
+            foreach (array_intersect_key($columns, array_flip($in)) as $column) {
                 if ($this->isPgsql()) {
                     $column = $query->getGrammar()->wrap($column);
                     $query->orWhereRaw(
@@ -64,7 +60,7 @@ class FullTextSearchEngine extends DatabaseSearchEngine
 
         if (in_array('title', $in)) {
             $sql = $this->scoreSql($grammar->wrap('posts.title'));
-            $query->selectRaw("$sql * 10 as tscore", [$q]);
+            $query->selectRaw("$sql * " . self::TITLE_WEIGHT . ' as tscore', [$q]);
         } else {
             $query->selectRaw('0 as tscore');
         }
