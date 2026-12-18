@@ -56,6 +56,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Hide the empty reactions bar from users who can't react
 - Stop sending notifications about content the recipient can no longer view
 - Fix users being able to add the same reaction more than once
+- Fix moved posts showing their old channel until the page is reloaded
 
 ## [0.7.4] - 2026-12-09
 

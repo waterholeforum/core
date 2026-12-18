@@ -51,8 +51,10 @@ class MoveToChannel extends Action
             'channel_id' => ['required', Rule::exists(Channel::class, 'id')],
         ]);
 
-        Gate::authorize('waterhole.channel.post', Channel::findOrFail($data['channel_id']));
+        $channel = Channel::findOrFail($data['channel_id']);
 
-        $models->each->update($data);
+        Gate::authorize('waterhole.channel.post', $channel);
+
+        $models->each(fn(Post $post) => $post->channel()->associate($channel)->save());
     }
 }
