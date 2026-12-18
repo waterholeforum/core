@@ -32,12 +32,12 @@ class ChannelLayoutList extends Field
     public function validating(Validator $validator): void
     {
         $validator->addRules([
-            'layout_config_list.show_excerpt' => 'boolean',
+            'layout_config_list.show_excerpt' => ['nullable', 'boolean'],
         ]);
     }
 
     public function saving(FormRequest $request): void
     {
-        $this->model->show_excerpt = (bool) $request->validated('layout_config_list.show_excerpt');
+        $this->model->show_excerpt = $request->boolean('layout_config_list.show_excerpt');
     }
 }

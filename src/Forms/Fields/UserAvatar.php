@@ -46,13 +46,14 @@ class UserAvatar extends Field
     public function validating(Validator $validator): void
     {
         $validator->addRules([
+            'remove_avatar' => ['nullable', 'boolean'],
             'avatar' => ['nullable', 'image', 'max:' . config('waterhole.uploads.max_upload_size')],
         ]);
     }
 
     public function saved(FormRequest $request): void
     {
-        if ($request->input('remove_avatar')) {
+        if ($request->boolean('remove_avatar')) {
             $this->model->removeAvatar();
         } elseif ($file = $request->file('avatar')) {
             $this->model->uploadAvatar(Image::decode($file));

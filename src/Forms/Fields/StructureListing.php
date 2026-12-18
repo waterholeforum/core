@@ -25,8 +25,8 @@ class StructureListing extends Field
                         {{ __('waterhole::cp.structure-discoverability-label') }}
                     </div>
                     <div>
-                        <input type="hidden" name="is_listed" value="0">
                         <label class="choice">
+                            <input type="hidden" name="is_listed" value="0">
                             <input
                                 type="checkbox"
                                 name="is_listed"
@@ -50,8 +50,6 @@ class StructureListing extends Field
 
     public function saved(FormRequest $request): void
     {
-        if ($request->has('is_listed')) {
-            $this->model->structure()->update(['is_listed' => $request->validated('is_listed')]);
-        }
+        $this->model->structure()->update(['is_listed' => $request->boolean('is_listed')]);
     }
 }

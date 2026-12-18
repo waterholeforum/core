@@ -28,8 +28,8 @@ class ChannelSimilarPosts extends Field
                         {{ __('waterhole::cp.channel-similar-posts-title') }}
                     </div>
                     <div>
-                        <input type="hidden" name="show_similar_posts" value="0">
                         <label class="choice">
+                            <input type="hidden" name="show_similar_posts" value="0">
                             <input
                                 type="checkbox"
                                 name="show_similar_posts"

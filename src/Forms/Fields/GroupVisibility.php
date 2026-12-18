@@ -31,8 +31,8 @@ class GroupVisibility extends Field
 
                     <div class="stack gap-lg">
                         <div>
-                            <input type="hidden" name="is_public" value="0">
                             <label class="choice">
+                                <input type="hidden" name="is_public" value="0">
                                 <input
                                     data-reveal-target="if"
                                     type="checkbox"
@@ -91,7 +91,7 @@ class GroupVisibility extends Field
     public function validating(Validator $validator): void
     {
         $validator->addRules([
-            'is_public' => ['boolean'],
+            'is_public' => ['nullable', 'boolean'],
             'mentionable' => ['sometimes', Rule::enum(Mentionable::class)],
             'color' => [
                 'nullable',
@@ -105,7 +105,7 @@ class GroupVisibility extends Field
 
     public function saving(FormRequest $request): void
     {
-        $this->model->is_public = $request->validated('is_public');
+        $this->model->is_public = $request->boolean('is_public');
         $mentionable = $request->validated('mentionable');
 
         if ($mentionable) {

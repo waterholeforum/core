@@ -24,8 +24,8 @@ class ChannelAnswers extends Field
                         {{ __('waterhole::cp.channel-answers-label') }}
                     </div>
                     <div>
-                        <input type="hidden" name="answerable" value="0">
                         <label class="choice">
+                            <input type="hidden" name="answerable" value="0">
                             <input
                                 type="checkbox"
                                 name="answerable"
@@ -49,6 +49,6 @@ class ChannelAnswers extends Field
 
     public function saving(FormRequest $request): void
     {
-        $this->model->answerable = $request->validated('answerable');
+        $this->model->answerable = $request->boolean('answerable');
     }
 }

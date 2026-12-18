@@ -30,16 +30,15 @@ describe('cp groups', function () {
             ->post(route('waterhole.cp.groups.store'), [
                 'name' => 'CP Group',
                 'icon' => ['type' => null],
-                'is_public' => 0,
-                'auto_assign' => 0,
-                'rules' => [
-                    'requires_approval' => 0,
-                    'remove_after_approval' => 0,
-                ],
+                'is_public' => null,
             ])
             ->assertRedirect(route('waterhole.cp.groups.index'));
 
-        $this->assertDatabaseHas('groups', ['name' => 'CP Group']);
+        $this->assertDatabaseHas('groups', [
+            'name' => 'CP Group',
+            'is_public' => false,
+            'auto_assign' => false,
+        ]);
     });
 
     test('update group', function () {

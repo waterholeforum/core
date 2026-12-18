@@ -35,6 +35,7 @@ class ChannelFilters extends Field
                     </div>
                     <div data-controller="reveal" class="stack gap-md">
                         <label class="choice">
+                            <input type="hidden" name="custom_filters" value="0">
                             <input
                                 type="checkbox"
                                 id="custom_filters"
@@ -96,14 +97,15 @@ class ChannelFilters extends Field
         $available = array_map(fn($filter) => $filter::class, $this->availableFilters);
 
         $validator->addRules([
-            'filters' => ['required_with:custom_filters', 'array'],
+            'custom_filters' => ['nullable', 'boolean'],
+            'filters' => ['required_if_accepted:custom_filters', 'array'],
             'filters.*' => ['string', 'distinct', Rule::in($available)],
         ]);
     }
 
     public function saving(FormRequest $request): void
     {
-        if (!$request->input('custom_filters')) {
+        if (!$request->boolean('custom_filters')) {
             $this->model->filters = null;
 
             return;

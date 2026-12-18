@@ -28,8 +28,8 @@ class GroupRules extends Field
 
                     <div class="stack gap-sm">
                         <div>
-                            <input type="hidden" name="auto_assign" value="0">
                             <label class="choice">
+                                <input type="hidden" name="auto_assign" value="0">
                                 <input
                                     type="checkbox"
                                     name="auto_assign"
@@ -42,8 +42,8 @@ class GroupRules extends Field
 
                         <div class="stack gap-sm" data-controller="reveal">
                             <div>
-                                <input type="hidden" name="rules[requires_approval]" value="0">
                                 <label class="choice">
+                                    <input type="hidden" name="rules[requires_approval]" value="0">
                                     <input
                                         data-reveal-target="if"
                                         type="checkbox"
@@ -56,8 +56,8 @@ class GroupRules extends Field
                             </div>
 
                             <div class="choice-indent">
-                                <input type="hidden" name="rules[remove_after_approval]" value="0">
                                 <label class="choice" data-reveal-target="then">
+                                    <input type="hidden" name="rules[remove_after_approval]" value="0">
                                     <input
                                         type="checkbox"
                                         name="rules[remove_after_approval]"
@@ -76,16 +76,16 @@ class GroupRules extends Field
     public function validating(Validator $validator): void
     {
         $validator->addRules([
-            'auto_assign' => ['boolean'],
+            'auto_assign' => ['nullable', 'boolean'],
             'rules' => ['array'],
-            'rules.requires_approval' => ['boolean'],
-            'rules.remove_after_approval' => ['boolean'],
+            'rules.requires_approval' => ['nullable', 'boolean'],
+            'rules.remove_after_approval' => ['nullable', 'boolean'],
         ]);
     }
 
     public function saving(FormRequest $request): void
     {
-        $this->model->auto_assign = $request->validated('auto_assign');
+        $this->model->auto_assign = $request->boolean('auto_assign');
 
         $requiresApproval = $request->boolean('rules.requires_approval');
 

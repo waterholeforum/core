@@ -23,8 +23,8 @@ class ChannelApproval extends Field
                         {{ __('waterhole::cp.channel-approval-label') }}
                     </div>
                     <div class="stack gap-sm">
-                        <input type="hidden" name="require_approval_posts" value="0">
                         <label class="choice">
+                            <input type="hidden" name="require_approval_posts" value="0">
                             <input
                                 type="checkbox"
                                 name="require_approval_posts"
@@ -33,8 +33,8 @@ class ChannelApproval extends Field
                             >
                             <span>{{ __('waterhole::cp.channel-require-approval-posts-label') }}</span>
                         </label>
-                        <input type="hidden" name="require_approval_comments" value="0">
                         <label class="choice">
+                            <input type="hidden" name="require_approval_comments" value="0">
                             <input
                                 type="checkbox"
                                 name="require_approval_comments"
@@ -61,7 +61,7 @@ class ChannelApproval extends Field
 
     public function saving(FormRequest $request): void
     {
-        $this->model->require_approval_posts = $request->validated('require_approval_posts');
-        $this->model->require_approval_comments = $request->validated('require_approval_comments');
+        $this->model->require_approval_posts = $request->boolean('require_approval_posts');
+        $this->model->require_approval_comments = $request->boolean('require_approval_comments');
     }
 }

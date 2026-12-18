@@ -42,14 +42,14 @@ class TaxonomyOptions extends Field
     public function validating(Validator $validator): void
     {
         $validator->addRules([
-            'is_required' => ['boolean'],
-            'allow_multiple' => ['boolean'],
+            'is_required' => ['nullable', 'boolean'],
+            'allow_multiple' => ['nullable', 'boolean'],
         ]);
     }
 
     public function saving(FormRequest $request): void
     {
-        $this->model->is_required = $request->validated('is_required');
-        $this->model->allow_multiple = $request->validated('allow_multiple');
+        $this->model->is_required = $request->boolean('is_required');
+        $this->model->allow_multiple = $request->boolean('allow_multiple');
     }
 }

@@ -23,8 +23,8 @@ class ChannelIgnore extends Field
                         {{ __('waterhole::cp.channel-visibility-label') }}
                     </div>
                     <div>
-                        <input type="hidden" name="ignore" value="0">
                         <label class="choice">
+                            <input type="hidden" name="ignore" value="0">
                             <input
                                 type="checkbox"
                                 name="ignore"
@@ -48,6 +48,6 @@ class ChannelIgnore extends Field
 
     public function saving(FormRequest $request): void
     {
-        $this->model->ignore = $request->validated('ignore');
+        $this->model->ignore = $request->boolean('ignore');
     }
 }

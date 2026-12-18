@@ -67,10 +67,8 @@ class UserEmailVerified extends Field
     {
         $this->model->email = $request->validated('email');
 
-        if ($request->has('email_verified')) {
-            $this->model->email_verified_at = $request->validated('email_verified')
-                ? $this->model->email_verified_at ?? now()
-                : null;
-        }
+        $this->model->email_verified_at = $request->boolean('email_verified')
+            ? $this->model->email_verified_at ?? now()
+            : null;
     }
 }

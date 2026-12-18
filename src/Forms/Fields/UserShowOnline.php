@@ -21,8 +21,8 @@ class UserShowOnline extends Field
                 <div role="group" class="field">
                     <div class="field__label">{{ __('waterhole::user.privacy-title') }}</div>
                     <div>
-                        <input type="hidden" name="show_online" value="0">
                         <label for="show_online" class="choice">
+                            <input type="hidden" name="show_online" value="0">
                             <input
                                 id="show_online"
                                 type="checkbox"
@@ -39,11 +39,11 @@ class UserShowOnline extends Field
 
     public function validating(Validator $validator): void
     {
-        $validator->addRules(['show_online' => ['boolean']]);
+        $validator->addRules(['show_online' => ['nullable', 'boolean']]);
     }
 
     public function saving(FormRequest $request): void
     {
-        $this->model->show_online = $request->validated('show_online');
+        $this->model->show_online = $request->boolean('show_online');
     }
 }

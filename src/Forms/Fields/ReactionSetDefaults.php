@@ -42,15 +42,15 @@ class ReactionSetDefaults extends Field
     public function validating(Validator $validator): void
     {
         $validator->addRules([
-            'is_default_posts' => ['boolean'],
-            'is_default_comments' => ['boolean'],
+            'is_default_posts' => ['nullable', 'boolean'],
+            'is_default_comments' => ['nullable', 'boolean'],
         ]);
     }
 
     public function saving(FormRequest $request): void
     {
-        $this->model->is_default_posts = $request->validated('is_default_posts');
-        $this->model->is_default_comments = $request->validated('is_default_comments');
+        $this->model->is_default_posts = $request->boolean('is_default_posts');
+        $this->model->is_default_comments = $request->boolean('is_default_comments');
     }
 
     public function saved(FormRequest $request): void
