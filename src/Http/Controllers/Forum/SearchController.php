@@ -71,7 +71,7 @@ class SearchController extends Controller
         // In the sidebar, we will only display channels that contain hits, and
         // we will sort them with the most hits at the top.
         $channelsByHits = $channels
-            ->filter(fn($channel) => $results->channelHits[$channel->id])
+            ->only(array_keys($results->channelHits))
             ->sortByDesc(fn($channel) => $results->channelHits[$channel->id]);
 
         return view('waterhole::forum.search', [
