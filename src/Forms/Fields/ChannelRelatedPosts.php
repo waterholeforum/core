@@ -15,6 +15,11 @@ class ChannelRelatedPosts extends Field
         public ?Channel $model,
     ) {}
 
+    public function shouldRender(): bool
+    {
+        return (bool) config('waterhole.system.search_engine');
+    }
+
     public function render(): string
     {
         return <<<'blade'
@@ -31,10 +36,7 @@ class ChannelRelatedPosts extends Field
                                 value="1"
                                 @checked(old('show_related_posts', $model->show_related_posts ?? false))
                             >
-                            <span class="stack gap-xxs">
-                                <span>{{ __('waterhole::cp.channel-show-related-posts-label') }}</span>
-                                <small class="field__description">{{ __('waterhole::cp.channel-show-related-posts-description') }}</small>
-                            </span>
+                            <span>{{ __('waterhole::cp.channel-show-related-posts-label') }}</span>
                         </label>
                     </div>
                 </div>
@@ -48,6 +50,6 @@ class ChannelRelatedPosts extends Field
 
     public function saving(FormRequest $request): void
     {
-        $this->model->show_related_posts = $request->validated('show_related_posts');
+        $this->model->show_related_posts = $request->boolean('show_related_posts');
     }
 }

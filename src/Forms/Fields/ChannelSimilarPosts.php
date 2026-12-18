@@ -15,6 +15,11 @@ class ChannelSimilarPosts extends Field
         public ?Channel $model,
     ) {}
 
+    public function shouldRender(): bool
+    {
+        return (bool) config('waterhole.system.search_engine');
+    }
+
     public function render(): string
     {
         return <<<'blade'
@@ -31,10 +36,7 @@ class ChannelSimilarPosts extends Field
                                 value="1"
                                 @checked(old('show_similar_posts', $model->show_similar_posts ?? false))
                             >
-                            <span class="stack gap-xxs">
-                                <span>{{ __('waterhole::cp.channel-show-similar-posts-label') }}</span>
-                                <small class="field__description">{{ __('waterhole::cp.channel-show-similar-posts-description') }}</small>
-                            </span>
+                            <span>{{ __('waterhole::cp.channel-show-similar-posts-label') }}</span>
                         </label>
                     </div>
                 </div>
@@ -48,6 +50,6 @@ class ChannelSimilarPosts extends Field
 
     public function saving(FormRequest $request): void
     {
-        $this->model->show_similar_posts = $request->validated('show_similar_posts');
+        $this->model->show_similar_posts = $request->boolean('show_similar_posts');
     }
 }

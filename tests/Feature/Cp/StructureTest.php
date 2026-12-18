@@ -18,6 +18,7 @@ use Waterhole\Models\Structure;
 use Waterhole\Models\StructureHeading;
 use Waterhole\Models\StructureLink;
 use Waterhole\Models\User;
+use Waterhole\Search\LikeSearchEngine;
 use Waterhole\Waterhole;
 
 uses(RefreshDatabase::class);
@@ -215,6 +216,20 @@ describe('structure hierarchy', function () {
 });
 
 describe('cp channels', function () {
+    beforeEach(fn() => configureSearchEngine(LikeSearchEngine::class));
+
+    test('hides post suggestions when search is disabled', function () {
+        configureSearchEngine(null);
+        $channel = Channel::factory()->create();
+
+        $this
+            ->actingAs(cpStructureAdmin())
+            ->get(route('waterhole.cp.structure.channels.edit', $channel))
+            ->assertOk()
+            ->assertDontSeeText('Similar Posts')
+            ->assertDontSeeText('Related Posts');
+    });
+
     test('create channel', function () {
         $this
             ->actingAs(cpStructureAdmin())
@@ -224,8 +239,7 @@ describe('cp channels', function () {
                 'icon' => ['type' => null],
                 'ignore' => 0,
                 'answerable' => 0,
-                'show_similar_posts' => 0,
-                'show_related_posts' => 1,
+                'show_similar_posts' => 1,
                 'require_approval_posts' => 0,
                 'require_approval_comments' => 0,
             ])
@@ -234,7 +248,8 @@ describe('cp channels', function () {
         $this->assertDatabaseHas('channels', [
             'name' => 'CP Channel',
             'slug' => 'cp-channel',
-            'show_related_posts' => 1,
+            'show_similar_posts' => 1,
+            'show_related_posts' => 0,
         ]);
     });
 
@@ -254,7 +269,13 @@ describe('cp channels', function () {
     });
 
     test('update channel', function () {
-        $channel = Channel::factory()->public()->create(['name' => 'Old', 'slug' => 'old']);
+        $channel = Channel::factory()
+            ->public()
+            ->create([
+                'name' => 'Old',
+                'slug' => 'old',
+                'show_similar_posts' => true,
+            ]);
 
         $this
             ->actingAs(cpStructureAdmin())
@@ -264,7 +285,7 @@ describe('cp channels', function () {
                 'icon' => ['type' => null],
                 'ignore' => 0,
                 'answerable' => 0,
-                'show_similar_posts' => 0,
+                'show_similar_posts' => null,
                 'show_related_posts' => 1,
                 'require_approval_posts' => 0,
                 'require_approval_comments' => 0,
@@ -275,6 +296,7 @@ describe('cp channels', function () {
             'id' => $channel->id,
             'name' => 'New',
             'slug' => 'new',
+            'show_similar_posts' => 0,
             'show_related_posts' => 1,
         ]);
     });

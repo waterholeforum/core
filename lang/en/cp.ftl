@@ -120,14 +120,12 @@ channel-answers-label = Answers
 channel-enable-answers-label = Enable answers on this channel
 channel-enable-answers-description = Allow post authors to mark a comment as the answer.
 channel-related-posts-title = Related Posts
-channel-show-related-posts-label = Show related posts
-channel-show-related-posts-description = Recommend other posts from this channel at the bottom of a discussion.
+channel-show-related-posts-label = Show related posts below discussions
 channel-posting-title = Posting
 channel-instructions-label = Posting Instructions
 channel-instructions-description = Give instructions to be shown to users as they create posts in this channel.
 channel-similar-posts-title = Similar Posts
-channel-show-similar-posts-label = Show similar posts
-channel-show-similar-posts-description = Suggest existing discussions while someone creates a post.
+channel-show-similar-posts-label = Suggest existing posts while writing a new post
 
 delete-channel-title = Delete Channel:
 delete-channel-posts-label = Delete { $count } { $count ->
