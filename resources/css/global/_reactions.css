@@ -25,10 +25,6 @@
     margin-left: -4px;
     filter: drop-shadow(1px 0 0 var(--color-bg));
   }
-
-  &[data-count='0'] {
-    display: none;
-  }
 }
 
 .reaction[data-count='0'] .icon {

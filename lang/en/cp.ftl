@@ -101,6 +101,7 @@ channel-include-subchannels-description = Show posts from channels nested beneat
 channel-layout-label = Layout
 channel-layout-show-author-label = Show post author
 channel-layout-show-excerpt-label = Show post excerpt
+channel-layout-show-reaction-label = Show first reaction instead of author avatar
 channel-filters-label = Filters
 channel-custom-filters-label = Use custom filters for this channel
 channel-custom-filters-description = Override the global filters for this channel.

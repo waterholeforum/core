@@ -16,7 +16,7 @@ class PostReactionsCondensed extends Component
     public function render()
     {
         return <<<'blade'
-                <x-waterhole::reactions-condensed :model="$post"/>
+                <x-waterhole::reactions-condensed :model="$post" :except="$post->listReactionType()"/>
             blade;
     }
 }

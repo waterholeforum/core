@@ -57,6 +57,11 @@ class Reactions extends Component
         );
     }
 
+    public function canPick(): bool
+    {
+        return $this->isAuthorized && $this->reactionSet->reactionTypes->count() > 1;
+    }
+
     public function reactionCount(ReactionType $reactionType): int
     {
         return $this->reactionCounts->get($reactionType->id)->count ?? 0;

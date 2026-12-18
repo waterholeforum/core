@@ -7,13 +7,22 @@
     }}
     data-controller="post"
 >
-    <x-waterhole::user-link :user="$post->user" class="post-list-item__avatar">
-        <x-waterhole::avatar :user="$post->user" />
-        <ui-tooltip>
-            {{ Waterhole\username($post->user) }} {{ __('waterhole::forum.post-activity-posted') }}
-            <x-waterhole::relative-time :datetime="$post->created_at" />
-        </ui-tooltip>
-    </x-waterhole::user-link>
+    @if ($post->listReactionType())
+        <div class="post-list-item__reaction">
+            <x-waterhole::post-list-item-reaction :$post />
+        </div>
+    @else
+        <x-waterhole::user-link
+            :user="$post->user"
+            class="post-list-item__avatar"
+        >
+            <x-waterhole::avatar :user="$post->user" />
+            <ui-tooltip>
+                {{ Waterhole\username($post->user) }} {{ __('waterhole::forum.post-activity-posted') }}
+                <x-waterhole::relative-time :datetime="$post->created_at" />
+            </ui-tooltip>
+        </x-waterhole::user-link>
+    @endif
 
     <div class="post-list-item__inner grow stack gap-sm">
         <div class="post-list-item__upper row gap-sm align-start">

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Waterhole\Actions\React;
 use Waterhole\Database\Seeders\DefaultSeeder;
+use Waterhole\Layouts\ListLayout;
 use Waterhole\Models\Channel;
 use Waterhole\Models\Comment;
 use Waterhole\Models\Post;
@@ -160,4 +161,24 @@ describe('reaction counts', function () {
             ->and((bool) $count->user_reacted)
             ->toBeTrue();
     })->with(['post' => Post::class, 'comment' => Comment::class]);
+});
+
+describe('post list reaction', function () {
+    test('replaces the avatar with the first reaction when enabled', function () {
+        $channel = Channel::factory()->public()->create();
+        Post::factory()->for($channel)->create();
+        [$like, $love] = ReactionSet::defaultPosts()->reactionTypes;
+        $this->actingAs(User::factory()->create());
+        $button = fn(ReactionType $type) => "name=\"reaction_type_id\" value=\"$type->id\"";
+
+        $this->get($channel->url)->assertOk()->assertDontSee($button($like), false);
+
+        $channel->update(['layout_config' => [ListLayout::class => ['show_reaction' => true]]]);
+
+        $this
+            ->get($channel->url)
+            ->assertOk()
+            ->assertSee($button($like), false)
+            ->assertDontSee($button($love), false);
+    });
 });

@@ -31,13 +31,27 @@
   }
 }
 
-.post-list-item__avatar {
+.post-list-item__avatar,
+.post-list-item__reaction {
   width: 2.5rem;
-  text-decoration: none !important;
   flex-shrink: 0;
 }
 
+.post-list-item__avatar {
+  text-decoration: none !important;
+}
+
+.post-list-item__reaction .reaction {
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  height: auto;
+  padding-block: var(--space-xxs);
+  margin-block: -0.2rem;
+}
+
 .post-list-item__avatar,
+.post-list-item__reaction,
 .post-list-item__end,
 .post-list-item__controls {
   margin-top: 3px;

@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Notification;
 use Waterhole\Database\Factories\PostFactory;
 use Waterhole\Events\NewPost;
 use Waterhole\Extend;
+use Waterhole\Layouts\ListLayout;
 use Waterhole\Models\Concerns\Approvable;
 use Waterhole\Models\Concerns\Bookmarkable;
 use Waterhole\Models\Concerns\Deletable;
@@ -444,6 +445,18 @@ class Post extends Model
     public function reactionSet(): ?ReactionSet
     {
         return $this->channel->posts_reactions_enabled ? $this->channel->postsReactionSet : null;
+    }
+
+    /**
+     * Get the reaction type the post list shows in place of the author's avatar.
+     */
+    public function listReactionType(): ?ReactionType
+    {
+        if (!($this->channel->layoutConfig(ListLayout::class)['show_reaction'] ?? false)) {
+            return null;
+        }
+
+        return $this->reactionSet()?->reactionTypes->first();
     }
 
     public function canModerate(?User $user): bool

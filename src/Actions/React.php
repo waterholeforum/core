@@ -10,7 +10,9 @@ use Waterhole\Models\Comment;
 use Waterhole\Models\Model;
 use Waterhole\Models\Post;
 use Waterhole\Models\User;
+use Waterhole\View\Components\PostListItemReaction;
 use Waterhole\View\Components\Reactions;
+use Waterhole\View\Components\ReactionsCondensed;
 use Waterhole\View\TurboStream;
 
 /**
@@ -82,6 +84,15 @@ class React extends Action
         // Don't use `fresh` because we want global scopes to apply.
         $model = $model::findOrFail($model->getKey());
 
-        return [TurboStream::replace(new Reactions($model))];
+        $streams = [TurboStream::replace(new Reactions($model))];
+
+        if ($model instanceof Post) {
+            $streams[] = TurboStream::replace(new PostListItemReaction($model));
+            $streams[] = TurboStream::replace(
+                new ReactionsCondensed($model, $model->listReactionType()),
+            );
+        }
+
+        return $streams;
     }
 }

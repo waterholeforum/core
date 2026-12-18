@@ -39,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Show related posts below a post's comments, enabled per channel
 - Add a `footer` list to the `PostPage` extender for content below the composer
 - Choose whether a reaction set allows more than one reaction per user
+- Optionally show a channel's first reaction in place of the author's avatar in the post list
 
 ### Changed
 

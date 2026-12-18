@@ -21,7 +21,7 @@
                     'formnovalidate' => true,
                 ];
 
-                if ($reactionSet->reactionTypes->count() === 1) {
+                if (! $canPick()) {
                     $buttonAttributes['data-shortcut-trigger'] = 'selection.react';
                 }
             }
@@ -41,7 +41,7 @@
 
             <ui-tooltip tooltip-class="tooltip tooltip--block">
                 <strong>{{ $reactionType->name }}</strong>
-                @if ($isAuthorized && $reactionSet->reactionTypes->count() === 1)
+                @if ($isAuthorized && ! $canPick())
                     <x-waterhole::shortcut-label shortcut="selection.react" />
                 @endif
 
@@ -58,7 +58,7 @@
         </{{ $isAuthorized ? 'button' : 'span' }}>
     @endforeach
 
-    @if ($isAuthorized && $reactionSet->reactionTypes->count() > 1)
+    @if ($canPick())
         <ui-popup placement="top" class="js-only">
             <button
                 type="button"
