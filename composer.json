@@ -96,7 +96,7 @@
         "test": [
             "@clear",
             "@prepare",
-            "@php vendor/bin/pest"
+            "@php vendor/bin/pest --parallel"
         ],
         "benchmark": [
             "@clear",

@@ -11,3 +11,4 @@ Thumbs.db
 .phpunit.result.cache
 tests/Browser/Screenshots
 /resources/dist-dev/
+/tests/*.sqlite
