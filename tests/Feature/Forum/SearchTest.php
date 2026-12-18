@@ -16,12 +16,11 @@ uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->seed(GroupsSeeder::class);
+    configureSearchEngine(LikeSearchEngine::class);
 });
 
 describe('search interface', function () {
     test('search returns matching visible posts', function (string $query) {
-        configureSearchEngine(LikeSearchEngine::class);
-
         $channel = Channel::factory()->public()->create();
 
         Post::factory()->for($channel)->create(['title' => 'Waterhole search term']);
@@ -35,8 +34,6 @@ describe('search interface', function () {
     })->with(['without channel filter' => '', 'empty channel filter' => '&channels=']);
 
     test('search matches any word, ranking posts that match more words first', function () {
-        configureSearchEngine(LikeSearchEngine::class);
-
         $channel = Channel::factory()->public()->create();
 
         Post::factory()->for($channel)->create(['title' => 'Reset password']);
@@ -52,8 +49,6 @@ describe('search interface', function () {
     });
 
     test('search counts repeated words in different cases once', function () {
-        configureSearchEngine(LikeSearchEngine::class);
-
         $channel = Channel::factory()->public()->create();
 
         $laravel = Post::factory()->for($channel)->create(['title' => 'Laravel']);
@@ -65,8 +60,6 @@ describe('search interface', function () {
     });
 
     test('search for punctuation only matches it literally', function () {
-        configureSearchEngine(LikeSearchEngine::class);
-
         $channel = Channel::factory()->public()->create();
 
         Post::factory()->for($channel)->create(['title' => 'Why?']);
@@ -80,8 +73,6 @@ describe('search interface', function () {
     });
 
     test('search lists each post once with its matching comment', function () {
-        configureSearchEngine(LikeSearchEngine::class);
-
         $post = Post::factory()->for(Channel::factory()->public())->create([
             'title' => 'Waterhole search term',
         ]);
@@ -99,8 +90,6 @@ describe('search interface', function () {
     });
 
     test('search matches wildcard characters literally', function () {
-        configureSearchEngine(LikeSearchEngine::class);
-
         $channel = Channel::factory()->public()->create();
 
         Post::factory()->for($channel)->create(['title' => 'Discount of 100% today']);
@@ -114,8 +103,6 @@ describe('search interface', function () {
     });
 
     test('search sorts results by latest or top', function () {
-        configureSearchEngine(LikeSearchEngine::class);
-
         $channel = Channel::factory()->public()->create();
 
         Post::factory()->for($channel)->create([
@@ -143,8 +130,6 @@ describe('search interface', function () {
     });
 
     test('search can skip channel counts', function () {
-        configureSearchEngine(LikeSearchEngine::class);
-
         $channel = Channel::factory()->public()->create();
         $otherChannel = Channel::factory()->public()->create();
         $match = Post::factory()->for($channel)->create(['title' => 'Uncounted search term']);
@@ -163,8 +148,6 @@ describe('search interface', function () {
     });
 
     test('search leaves out posts awaiting approval or deleted', function () {
-        configureSearchEngine(LikeSearchEngine::class);
-
         $channel = Channel::factory()->public()->create();
 
         Post::factory()->for($channel)->create(['title' => 'Approved search term']);
@@ -187,8 +170,6 @@ describe('search interface', function () {
     });
 
     test('search excludes posts in private channels without leaving pages short', function () {
-        configureSearchEngine(LikeSearchEngine::class);
-
         $publicChannel = Channel::factory()->public()->create();
         $privateChannel = Channel::factory()->create();
 
@@ -211,8 +192,6 @@ describe('search interface', function () {
     });
 
     test('search respects feed query scopes', function () {
-        configureSearchEngine(LikeSearchEngine::class);
-
         extend(function (Extend\Query\PostFeedQuery $queries) {
             $queries->add(function ($query) {
                 $query->where('posts.title', 'Scoped search term');
@@ -246,8 +225,6 @@ describe('search interface', function () {
     });
 
     test('search ignores comments awaiting approval or deleted', function () {
-        configureSearchEngine(LikeSearchEngine::class);
-
         $post = Post::factory()->for(Channel::factory()->public())->create([
             'title' => 'Visible post',
         ]);
