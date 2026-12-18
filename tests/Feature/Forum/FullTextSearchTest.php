@@ -69,6 +69,23 @@ describe('full-text search', function () {
             ->assertDontSeeText('Filler');
     });
 
+    test('PostgreSQL preserves punctuation in search terms', function () {
+        if (DB::connection()->getDriverName() !== 'pgsql') {
+            $this->markTestSkipped('Requires PostgreSQL.');
+        }
+
+        $posts = Post::factory()->for($this->channel);
+        $posts->create(['title' => 'Release notes', 'body' => 'example.com 1.2.3']);
+        $posts->create(['title' => 'Contact details', 'body' => 'user@waterhole.test']);
+        $posts->create(['title' => 'Partial match', 'body' => 'example']);
+
+        $this
+            ->get('/search?q=' . urlencode('example.com 1.2.3 user@waterhole.test'))
+            ->assertOk()
+            ->assertSeeTextInOrder(['Release notes', 'Contact details'])
+            ->assertDontSeeText('Partial match');
+    });
+
     test('search ignores comments awaiting approval or deleted, even for admins', function () {
         $post = Post::factory()->for($this->channel)->create(['title' => 'Visible post']);
 

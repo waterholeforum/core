@@ -11,20 +11,34 @@ use Waterhole\Models\Post;
 
 class FullTextSearchEngine extends DatabaseSearchEngine
 {
+    // Let PostgreSQL parse compound terms like email addresses as it does
+    // when indexing. Change only the AND operators it inserts to OR so
+    // matching and ranking consider posts containing any of the terms.
+    private const PG_QUERY = "replace(plainto_tsquery('english', ?)::text, ' & ', ' | ')::tsquery";
+
     protected function matching(string $q, array $in): Builder
     {
-        $terms = $this->terms($q);
-        $options = $this->isPgsql() ? ['mode' => 'raw'] : [];
+        $query = Post::where(function (Builder $query) use ($in, $q) {
+            $columns = [
+                'title' => 'posts.title',
+                'body' => 'posts.body',
+                'comments' => 'comments.body',
+            ];
 
-        $query = Post::where(function (Builder $query) use ($in, $terms, $options) {
-            if (in_array('title', $in)) {
-                $query->orWhereFullText('posts.title', $terms, $options);
-            }
-            if (in_array('body', $in)) {
-                $query->orWhereFullText('posts.body', $terms, $options);
-            }
-            if (in_array('comments', $in)) {
-                $query->orWhereFullText('comments.body', $terms, $options);
+            foreach ($columns as $field => $column) {
+                if (!in_array($field, $in)) {
+                    continue;
+                }
+
+                if ($this->isPgsql()) {
+                    $column = $query->getGrammar()->wrap($column);
+                    $query->orWhereRaw(
+                        "to_tsvector('english', $column) @@ " . self::PG_QUERY,
+                        [$q],
+                    );
+                } else {
+                    $query->orWhereFullText($column, $q);
+                }
             }
         });
 
@@ -47,18 +61,17 @@ class FullTextSearchEngine extends DatabaseSearchEngine
     protected function rows(Builder $query, string $q, array $in): QueryBuilder
     {
         $grammar = $query->getGrammar();
-        $terms = $this->terms($q);
 
         if (in_array('title', $in)) {
             $sql = $this->scoreSql($grammar->wrap('posts.title'));
-            $query->selectRaw("$sql * 10 as tscore", [$terms]);
+            $query->selectRaw("$sql * 10 as tscore", [$q]);
         } else {
             $query->selectRaw('0 as tscore');
         }
 
         if (in_array('body', $in)) {
             $sql = $this->scoreSql($grammar->wrap('posts.body'));
-            $query->selectRaw("$sql as pscore", [$terms]);
+            $query->selectRaw("$sql as pscore", [$q]);
         } else {
             $query->selectRaw('0 as pscore');
         }
@@ -73,9 +86,9 @@ class FullTextSearchEngine extends DatabaseSearchEngine
                 ->addSelect('comments.body as comment_body')
                 ->selectRaw(
                     "ROW_NUMBER() OVER (PARTITION BY $postId ORDER BY $sql DESC, $commentId) as r",
-                    [$terms],
+                    [$q],
                 )
-                ->selectRaw("$sql as cscore", [$terms]);
+                ->selectRaw("$sql as cscore", [$q]);
         } else {
             $query->selectRaw('0 as cscore')->selectRaw('1 as r');
         }
@@ -111,22 +124,6 @@ class FullTextSearchEngine extends DatabaseSearchEngine
         return null;
     }
 
-    /**
-     * Get the query to match against. MySQL's natural language mode already
-     * matches any of the words and ranks posts that match more of them
-     * higher; on PostgreSQL, build a query that does the same.
-     */
-    private function terms(string $q): string
-    {
-        if (!$this->isPgsql()) {
-            return $q;
-        }
-
-        preg_match_all('/[\p{L}\p{M}\p{N}]+/u', $q, $words);
-
-        return implode(' | ', $words[0]);
-    }
-
     private function scoreSql(string $column): string
     {
         if (!$this->isPgsql()) {
@@ -136,6 +133,6 @@ class FullTextSearchEngine extends DatabaseSearchEngine
         // Use the same English dictionary as Laravel's full-text indexes and queries.
         // Untitled posts and the left join's missing comments score NULL,
         // which would otherwise sort first on PostgreSQL.
-        return "COALESCE(ts_rank(to_tsvector('english', $column), to_tsquery('english', ?)), 0)";
+        return "COALESCE(ts_rank(to_tsvector('english', $column), " . self::PG_QUERY . '), 0)';
     }
 }
