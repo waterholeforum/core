@@ -19,6 +19,11 @@ plugins:
     addUnreleased: true
 
 hooks:
+  before:init:
+    - 'test -n "$GITHUB_TOKEN" || (echo "GITHUB_TOKEN is not set" >&2; exit 1)'
+    - 'test -n "$WATERHOLE_TOKEN" || (echo "WATERHOLE_TOKEN is not set" >&2; exit 1)'
+    - 'git fetch --quiet'
+    - 'test -z "$(git rev-list HEAD..@{u})" || (echo "Branch is behind its upstream" >&2; exit 1)'
   after:release:
     'curl -f -X POST --location "https://api.waterhole.dev/releases"
     -H "Content-Type: application/json"
