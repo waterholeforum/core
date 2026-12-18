@@ -41,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Reorganise channel settings
 - Search no longer finds posts and comments that are awaiting approval or deleted
 - Search on PostgreSQL and SQLite now finds posts matching any of the search words, ranking those that match more of them higher
 - Choose whether a structure item is listed from its edit form

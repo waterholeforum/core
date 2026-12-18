@@ -80,7 +80,8 @@ class ChannelForm extends ComponentList
         $this->layout = (new ComponentList())
             ->add(ChannelLayout::class, 'layout')
             ->add(ChannelFilters::class, 'filters')
-            ->add(ChannelSubchannels::class, 'subchannels');
+            ->add(ChannelSubchannels::class, 'subchannels')
+            ->add(ChannelIgnore::class, 'ignore');
 
         $this->add(
             fn($model) => new FormSection(
@@ -107,7 +108,6 @@ class ChannelForm extends ComponentList
 
         $this->permissions = (new ComponentList())
             ->add(Permissions::class, 'permissions')
-            ->add(ChannelIgnore::class, 'ignore')
             ->add(StructureListing::class, 'listing')
             ->add(ChannelApproval::class, 'approval');
     }
