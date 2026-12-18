@@ -182,9 +182,10 @@ class Channel extends Model
 
     /**
      * Get the IDs of the channels whose posts appear in this channel's feed,
-     * excluding sub-channels the current user is ignoring (by choice or default).
+     * as visible to the current user and excluding sub-channels they are
+     * ignoring (by choice or default), or for any user if `$forEveryone`.
      */
-    public function feedChannelIds(): array
+    public function feedChannelIds(bool $forEveryone = false): array
     {
         if (!$this->include_subchannels) {
             return [$this->id];
@@ -200,7 +201,14 @@ class Channel extends Model
                         ->where('content_type', $this->getMorphClass())
                         ->select('content_id'),
                 )
-                ->whereNotIn('channels.id', self::query()->ignoring()->select('channels.id'))
+                ->when(
+                    $forEveryone,
+                    fn($query) => $query->withoutGlobalScope('visible'),
+                    fn($query) => $query->whereNotIn(
+                        'channels.id',
+                        self::query()->ignoring()->select('channels.id'),
+                    ),
+                )
                 ->pluck('id'),
         ]);
     }

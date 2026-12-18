@@ -3,8 +3,6 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Routing\RouteCollection;
-use Illuminate\Support\Facades\Route;
 use Waterhole\Actions\Follow;
 use Waterhole\Actions\Ignore;
 use Waterhole\Actions\Lock;
@@ -20,8 +18,6 @@ use Waterhole\Models\Page;
 use Waterhole\Models\Post;
 use Waterhole\Models\PostDraft;
 use Waterhole\Models\User;
-use Waterhole\Providers\RouteServiceProvider;
-use Waterhole\Providers\SearchServiceProvider;
 use Waterhole\Search\EngineInterface;
 use Waterhole\Search\LikeSearchEngine;
 
@@ -123,18 +119,18 @@ describe('create post', function () {
     });
 
     test('shows similar posts with excerpt while creating a post', function () {
-        config()->set('waterhole.system.search_engine', LikeSearchEngine::class);
-        app()->register(SearchServiceProvider::class, true);
-        Route::setRoutes(new RouteCollection());
-        app()->register(RouteServiceProvider::class, true);
+        configureSearchEngine(LikeSearchEngine::class);
 
         $channel = Channel::factory()->public()->create(['show_similar_posts' => true]);
+        $child = Channel::factory()->public()->create();
+        $child->structure->update(['parent_id' => $channel->structure->id]);
         $title = 'How do I test similar posts while creating?';
 
         Post::factory()->for($channel)->create([
             'title' => $title,
             'body' => 'This body excerpt should appear in the similar posts list.',
         ]);
+        Post::factory()->for($child)->create(['title' => $title, 'body' => 'Sub-channel excerpt.']);
 
         $this
             ->actingAs(User::factory()->create())
@@ -146,7 +142,8 @@ describe('create post', function () {
             ])
             ->assertOk()
             ->assertSeeText($title)
-            ->assertSeeText('This body excerpt should appear in the similar posts list.');
+            ->assertSeeText('This body excerpt should appear in the similar posts list.')
+            ->assertSeeText('Sub-channel excerpt.');
     });
 });
 
@@ -195,6 +192,23 @@ describe('related posts', function () {
             ->assertSeeText('Body match excerpt containing:')
             ->assertDontSeeText('Untitled match excerpt')
             ->assertDontSeeText('Other channel excerpt.');
+    });
+
+    test('respects sub-channel settings and ignored channels', function () {
+        $child = Channel::factory()->public()->create();
+        $child->structure->update(['parent_id' => $this->channel->structure->id]);
+        $post = Post::factory()->for($this->channel)->create(['title' => 'Password reset']);
+        $match = Post::factory()->for($child)->create(['title' => 'Password reset instructions']);
+
+        $this->channel->update(['include_subchannels' => false]);
+        $this->get($post->url)->assertOk()->assertDontSeeText($match->title);
+
+        $this->channel->update(['include_subchannels' => true]);
+        $this->get($post->url)->assertOk()->assertSeeText($match->title);
+
+        $this->actingAs($user = User::factory()->create());
+        $child->loadUserState($user)->ignore();
+        $this->get($post->url)->assertOk()->assertDontSeeText($match->title);
     });
 
     test('renders only three results after excluding the current post', function () {

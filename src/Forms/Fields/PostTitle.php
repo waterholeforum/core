@@ -31,7 +31,7 @@ class PostTitle extends Field
             $this->similarPosts = resolve(Searcher::class)->search(
                 q: $title,
                 limit: 3,
-                channelIds: [$model->channel_id],
+                channelIds: $model->channel->feedChannelIds(),
                 in: ['title', 'body'],
                 counts: false,
             );
