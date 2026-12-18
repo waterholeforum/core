@@ -112,8 +112,9 @@ return new class extends Migration {
         });
 
         Schema::table('structure', function (Blueprint $table) {
+            $table->dropForeign(['parent_id']);
             $table->dropIndex(['parent_id', 'is_listed', 'position']);
-            $table->dropConstrainedForeignId('parent_id');
+            $table->dropColumn('parent_id');
         });
     }
 };
