@@ -18,7 +18,7 @@ class PostCard extends Component
     public function __construct(
         public Post $post,
     ) {
-        $this->config = $post->channel->layout_config[CardsLayout::class] ?? [];
+        $this->config = $post->channel->layoutConfig(CardsLayout::class);
     }
 
     public function render()

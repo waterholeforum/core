@@ -24,7 +24,7 @@ class PostListItem extends Component
         public Post $post,
         public string|HtmlString|null $excerpt = null,
     ) {
-        $this->config = $post->channel->layout_config[ListLayout::class] ?? [];
+        $this->config = $post->channel->layoutConfig(ListLayout::class);
 
         if ($this->config['show_excerpt'] ?? false) {
             $this->excerpt ??= emojify(Str::limit($post->body_text, 200));

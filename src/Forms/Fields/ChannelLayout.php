@@ -31,7 +31,7 @@ class ChannelLayout extends Field
                     get_class($layout) => resolve($field, [
                         'model' =>
                             $this->configModels[get_class($layout)] = (object) (
-                                $model->layout_config[get_class($layout)] ?? []
+                                $model?->layoutConfig(get_class($layout)) ?? []
                             ),
                     ]),
                 ];

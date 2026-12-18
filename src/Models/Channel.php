@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 use Waterhole\Database\Factories\ChannelFactory;
+use Waterhole\Layouts\Layout;
 use Waterhole\Models\Concerns\Followable;
 use Waterhole\Models\Concerns\HasIcon;
 use Waterhole\Models\Concerns\HasPermissions;
@@ -148,6 +149,14 @@ class Channel extends Model
             ->whereHas('channel.userState', function ($query) {
                 $query->whereColumn('posts.created_at', '>', 'followed_at');
             });
+    }
+
+    /**
+     * @param class-string<Layout> $layout
+     */
+    public function layoutConfig(string $layout): array
+    {
+        return $this->layout_config[$layout] ?? [];
     }
 
     /**
