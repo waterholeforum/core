@@ -443,7 +443,7 @@ class Post extends Model
 
     public function reactionSet(): ?ReactionSet
     {
-        return $this->channel->postsReactionSet;
+        return $this->channel->posts_reactions_enabled ? $this->channel->postsReactionSet : null;
     }
 
     public function canModerate(?User $user): bool

@@ -53,6 +53,7 @@ class DefaultSeeder extends Seeder
 
         // Reactions
         $emoji = ReactionSet::firstOrNew(['name' => __('waterhole::install.reaction-set-emoji')], [
+            'allow_multiple' => true,
             'is_default_posts' => true,
             'is_default_comments' => true,
         ]);

@@ -89,7 +89,8 @@
                         }}"
                         formmethod="POST"
                         formnovalidate
-                        role="menuitemradio"
+                        role="{{ $reactionSet->allow_multiple ? 'menuitemcheckbox' : 'menuitemradio' }}"
+                        aria-checked="{{ $userReacted($reactionType) ? 'true' : 'false' }}"
                     >
                         @icon($reactionType->icon)
                         <ui-tooltip>{{ $reactionType->name }}</ui-tooltip>

@@ -403,7 +403,9 @@ class Comment extends Model
 
     public function reactionSet(): ?ReactionSet
     {
-        return $this->post->channel->commentsReactionSet;
+        return $this->post->channel->comments_reactions_enabled
+            ? $this->post->channel->commentsReactionSet
+            : null;
     }
 
     public function canModerate(?User $user): bool

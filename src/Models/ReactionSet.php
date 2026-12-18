@@ -25,7 +25,6 @@ class ReactionSet extends Model
         'is_default_posts' => 'bool',
         'is_default_comments' => 'bool',
         'allow_multiple' => 'bool',
-        'allow_custom' => 'bool',
     ];
 
     /**

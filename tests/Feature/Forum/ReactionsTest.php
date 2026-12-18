@@ -8,6 +8,7 @@ use Waterhole\Database\Seeders\DefaultSeeder;
 use Waterhole\Models\Channel;
 use Waterhole\Models\Comment;
 use Waterhole\Models\Post;
+use Waterhole\Models\ReactionSet;
 use Waterhole\Models\ReactionType;
 use Waterhole\Models\User;
 
@@ -17,146 +18,146 @@ beforeEach(function () {
     $this->seed(DefaultSeeder::class);
 });
 
+function submitReaction(Post|Comment $item, mixed $typeId)
+{
+    return test()->postJson(route('waterhole.actions.store'), [
+        'actionable' => $item::class,
+        'id' => $item->id,
+        'action_class' => React::class,
+        'reaction_type_id' => $typeId,
+    ]);
+}
+
 describe('react', function () {
-    test('adds reaction to a post', function () {
-        $channel = Channel::factory()->public()->create();
-        $post = Post::factory()->for($channel)->create();
-        $user = User::factory()->create();
-        $reactionType = ReactionType::query()->firstOrFail();
+    test('toggles types independently', function () {
+        $post = Post::factory()->for(Channel::factory()->public())->create();
+        [$like, $love] = ReactionSet::defaultPosts()->reactionTypes;
+        $this->actingAs(User::factory()->create());
 
-        $this->actingAs($user)->post(route('waterhole.actions.store'), [
-            'actionable' => Post::class,
-            'id' => $post->id,
-            'action_class' => React::class,
-            'reaction_type_id' => $reactionType->id,
-        ])->assertRedirect();
+        submitReaction($post, $like->id)->assertRedirect();
+        submitReaction($post, $love->id)->assertRedirect();
+        expect($post->refresh()->score)->toBe($like->score + $love->score);
 
-        $this->assertDatabaseHas('reactions', [
-            'content_type' => $post->getMorphClass(),
-            'content_id' => $post->id,
-            'reaction_type_id' => $reactionType->id,
-            'user_id' => $user->id,
-        ]);
+        submitReaction($post, (string) $like->id)->assertRedirect();
+        expect($post->reactions()->sole()->reaction_type_id)
+            ->toBe($love->id)
+            ->and($post->refresh()->score)
+            ->toBe($love->score);
     });
 
-    test('adds reaction to a comment', function () {
-        $channel = Channel::factory()->public()->create();
+    test('replaces and clears only your selection', function () {
+        $set = ReactionSet::defaultPosts();
+        $set->update(['allow_multiple' => false]);
+        [$like, $love] = $set->reactionTypes;
+        $post = Post::factory()->for(Channel::factory()->public())->create();
+        $this->actingAs($other = User::factory()->create());
+        submitReaction($post, $like->id)->assertRedirect();
+
+        $this->actingAs($user = User::factory()->create());
+        submitReaction($post, $like->id)->assertRedirect();
+        submitReaction($post, $love->id)->assertRedirect();
+
+        expect($post->reactions()->whereBelongsTo($user)->sole()->reaction_type_id)
+            ->toBe($love->id)
+            ->and($post->refresh()->score)
+            ->toBe($like->score + $love->score);
+
+        submitReaction($post, (string) $love->id)->assertRedirect();
+        expect($post->reactions()->sole()->user_id)
+            ->toBe($other->id)
+            ->and($post->refresh()->score)
+            ->toBe($like->score);
+    });
+
+    test('uses separate post and comment sets', function () {
+        $emoji = ReactionSet::defaultPosts()->reactionTypes->first();
+        $vote = ReactionType::where('name', __('waterhole::install.reaction-type-upvote'))->sole();
+        $channel = Channel::factory()
+            ->public()
+            ->create(['comments_reaction_set_id' => $vote->reaction_set_id]);
         $post = Post::factory()->for($channel)->create();
         $comment = Comment::factory()->for($post)->create();
-        $user = User::factory()->create();
-        $reactionType = ReactionType::query()->firstOrFail();
+        $this->actingAs(User::factory()->create());
 
-        $this->actingAs($user)->post(route('waterhole.actions.store'), [
-            'actionable' => Comment::class,
-            'id' => $comment->id,
-            'action_class' => React::class,
-            'reaction_type_id' => $reactionType->id,
-        ])->assertRedirect();
+        submitReaction($post, $vote->id)->assertJsonValidationErrors('reaction_type_id');
+        submitReaction($comment, $vote->id)->assertRedirect();
+        submitReaction($comment, $emoji->id)->assertJsonValidationErrors('reaction_type_id');
 
-        $this->assertDatabaseHas('reactions', [
-            'content_type' => $comment->getMorphClass(),
-            'content_id' => $comment->id,
-            'reaction_type_id' => $reactionType->id,
-            'user_id' => $user->id,
-        ]);
+        expect($post->reactions()->count())->toBe(0);
+        expect($comment->reactions()->sole()->reaction_type_id)->toBe($vote->id);
+        expect($comment->refresh()->score)->toBe($vote->score);
     });
 
-    test('prevents reactions when restricted', function () {
-        $channel = Channel::factory()->public()->create();
-        $post = Post::factory()->for($channel)->create();
-        $reactionType = ReactionType::query()->firstOrFail();
+    test('guests cannot react', function () {
+        $post = Post::factory()->for(Channel::factory()->public())->create();
 
-        $this->post(route('waterhole.actions.store'), [
-            'actionable' => Post::class,
-            'id' => $post->id,
-            'action_class' => React::class,
-            'reaction_type_id' => $reactionType->id,
-        ])->assertForbidden();
+        submitReaction($post, ReactionType::firstOrFail()->id)->assertForbidden();
     });
 
-    test('removes reaction', function () {
+    test('disabled reactions are forbidden', function () {
+        $channel = Channel::factory()
+            ->public()
+            ->create([
+                'posts_reactions_enabled' => false,
+                'comments_reactions_enabled' => false,
+            ]);
+        $post = Post::factory()->for($channel)->create();
+        $comment = Comment::factory()->for($post)->create();
+        $this->actingAs(User::factory()->create());
+
+        $typeId = ReactionSet::defaultPosts()->reactionTypes->first()->id;
+        submitReaction($post, $typeId)->assertForbidden();
+        submitReaction($comment, $typeId)->assertForbidden();
+        $this->assertDatabaseCount('reactions', 0);
+    });
+
+    test('validates the reaction type', function ($typeId) {
+        $post = Post::factory()->for(Channel::factory()->public())->create();
+        $this->actingAs(User::factory()->create());
+
+        submitReaction($post, $typeId)->assertJsonValidationErrors('reaction_type_id');
+        expect($post->reactions()->count())->toBe(0);
+    })->with([null, true]);
+
+    test('returns to the post for a stale reaction', function () {
         $channel = Channel::factory()->public()->create();
         $post = Post::factory()->for($channel)->create();
-        $user = User::factory()->create();
-        $reactionType = ReactionType::query()->firstOrFail();
+        $type = ReactionSet::defaultPosts()->reactionTypes->first();
+        $channel->update(['posts_reaction_set_id' => ReactionSet::create(['name' => 'New'])->id]);
 
-        $this->actingAs($user)->post(route('waterhole.actions.store'), [
-            'actionable' => Post::class,
-            'id' => $post->id,
-            'action_class' => React::class,
-            'reaction_type_id' => $reactionType->id,
-        ]);
+        $this
+            ->actingAs(User::factory()->create())
+            ->from($post->url)
+            ->post(route('waterhole.actions.store'), [
+                'actionable' => Post::class,
+                'id' => $post->id,
+                'action_class' => React::class,
+                'reaction_type_id' => $type->id,
+            ])
+            ->assertRedirect($post->url)
+            ->assertSessionHasErrors('reaction_type_id');
 
-        $this->actingAs($user)->post(route('waterhole.actions.store'), [
-            'actionable' => Post::class,
-            'id' => $post->id,
-            'action_class' => React::class,
-            'reaction_type_id' => $reactionType->id,
-        ]);
-
-        $this->assertDatabaseMissing('reactions', [
-            'content_type' => $post->getMorphClass(),
-            'content_id' => $post->id,
-            'reaction_type_id' => $reactionType->id,
-            'user_id' => $user->id,
-        ]);
+        expect($post->reactions()->count())->toBe(0);
     });
 });
 
 describe('reaction counts', function () {
-    test('reaction counts for a post are accurate', function () {
-        $channel = Channel::factory()->public()->create();
-        $post = Post::factory()->for($channel)->create();
-        $reactionType = ReactionType::query()->firstOrFail();
-        $userA = User::factory()->create();
-        $userB = User::factory()->create();
+    test('counts both users by type', function (string $model) {
+        $post = Post::factory()->for(Channel::factory()->public())->create();
+        $item = $model === Post::class ? $post : Comment::factory()->for($post)->create();
+        $type = ReactionType::firstOrFail();
 
-        $this->actingAs($userA)->post(route('waterhole.actions.store'), [
-            'actionable' => Post::class,
-            'id' => $post->id,
-            'action_class' => React::class,
-            'reaction_type_id' => $reactionType->id,
-        ]);
+        foreach (User::factory()->count(2)->create() as $user) {
+            $this->actingAs($user);
+            submitReaction($item, $type->id)->assertRedirect();
+        }
 
-        $this->actingAs($userB)->post(route('waterhole.actions.store'), [
-            'actionable' => Post::class,
-            'id' => $post->id,
-            'action_class' => React::class,
-            'reaction_type_id' => $reactionType->id,
-        ]);
-
-        $count = $post->reactionCounts()->where('reaction_types.id', $reactionType->id)->first();
-
-        expect($count->count)
+        $count = $item->reactionCounts()->sole();
+        expect($count->id)
+            ->toBe($type->id)
+            ->and($count->count)
             ->toBe(2)
             ->and((bool) $count->user_reacted)
             ->toBeTrue();
-    });
-
-    test('reaction counts for a comment are accurate', function () {
-        $channel = Channel::factory()->public()->create();
-        $post = Post::factory()->for($channel)->create();
-        $comment = Comment::factory()->for($post)->create();
-        $reactionType = ReactionType::query()->firstOrFail();
-        $userA = User::factory()->create();
-        $userB = User::factory()->create();
-
-        $this->actingAs($userA)->post(route('waterhole.actions.store'), [
-            'actionable' => Comment::class,
-            'id' => $comment->id,
-            'action_class' => React::class,
-            'reaction_type_id' => $reactionType->id,
-        ]);
-
-        $this->actingAs($userB)->post(route('waterhole.actions.store'), [
-            'actionable' => Comment::class,
-            'id' => $comment->id,
-            'action_class' => React::class,
-            'reaction_type_id' => $reactionType->id,
-        ]);
-
-        $count = $comment->reactionCounts()->where('reaction_types.id', $reactionType->id)->first();
-
-        expect($count->count)->toBe(2);
-    });
+    })->with(['post' => Post::class, 'comment' => Comment::class]);
 });

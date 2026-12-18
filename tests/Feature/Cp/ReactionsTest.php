@@ -24,23 +24,32 @@ describe('cp reactions', function () {
     test('create reaction set', function () {
         $this->actingAs(cpReactionsAdmin())->post(route('waterhole.cp.reaction-sets.store'), [
             'name' => 'Emoji Set',
+            'allow_multiple' => 1,
             'is_default_posts' => 0,
             'is_default_comments' => 0,
         ])->assertRedirect();
 
-        $this->assertDatabaseHas('reaction_sets', ['name' => 'Emoji Set']);
+        $this->assertDatabaseHas('reaction_sets', [
+            'name' => 'Emoji Set',
+            'allow_multiple' => true,
+        ]);
     });
 
     test('update reaction set', function () {
-        $set = ReactionSet::create(['name' => 'Old']);
+        $set = ReactionSet::create(['name' => 'Old', 'allow_multiple' => true]);
 
         $this->actingAs(cpReactionsAdmin())->put(route('waterhole.cp.reaction-sets.update', $set), [
             'name' => 'New',
+            'allow_multiple' => 0,
             'is_default_posts' => 0,
             'is_default_comments' => 0,
         ])->assertRedirect();
 
-        $this->assertDatabaseHas('reaction_sets', ['id' => $set->id, 'name' => 'New']);
+        $this->assertDatabaseHas('reaction_sets', [
+            'id' => $set->id,
+            'name' => 'New',
+            'allow_multiple' => false,
+        ]);
     });
 
     test('delete reaction set', function () {

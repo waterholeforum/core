@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Waterhole\Actions;
 
 use Illuminate\Support\Collection;
-use ReflectionClass;
+use Illuminate\Validation\Rule;
 use Waterhole\Models\Comment;
 use Waterhole\Models\Model;
 use Waterhole\Models\Post;
@@ -20,9 +20,8 @@ class React extends Action
 {
     public function authorize(?User $user, Model $model): bool
     {
-        return $user
-        && $user->can(
-            'waterhole.' . strtolower((new ReflectionClass($model))->getShortName()) . '.react',
+        return (bool) $user?->can(
+            'waterhole.' . strtolower(class_basename($model)) . '.react',
             $model,
         );
     }
@@ -44,20 +43,38 @@ class React extends Action
 
     public function run(Collection $models)
     {
-        $models->each(function (Post|Comment $item) {
-            $reaction = $item->reactions()->firstOrNew([
-                'user_id' => request()->user()->id,
-                'reaction_type_id' => request('reaction_type_id'),
-            ]);
+        $model = $models->first();
+        $userId = request()->user()->id;
 
-            if ($reaction->exists) {
-                $reaction->delete();
-            } else {
-                $reaction->save();
-            }
+        $model
+            ->getConnection()
+            ->transaction(function () use ($model, $userId) {
+                $item = $model->newModelQuery()->lockForUpdate()->findOrFail($model->getKey());
+                $set = $item->reactionSet();
+                abort_unless($set?->exists, 403);
 
-            $item->recalculateScore()->save();
-        });
+                $typeIds = $set->reactionTypes()->pluck('id');
+                $typeId = request()->validate([
+                    'reaction_type_id' => ['required', 'integer', 'numeric', Rule::in($typeIds)],
+                ])['reaction_type_id'];
+
+                $current = $item
+                    ->reactions()
+                    ->where('user_id', $userId)
+                    ->whereIn('reaction_type_id', $set->allow_multiple ? [$typeId] : $typeIds)
+                    ->get();
+
+                $current->each->delete();
+
+                if (!$current->contains('reaction_type_id', $typeId)) {
+                    $item->reactions()->create([
+                        'user_id' => $userId,
+                        'reaction_type_id' => $typeId,
+                    ]);
+                }
+
+                $item->recalculateScore()->save();
+            });
     }
 
     public function stream(Model $model): array

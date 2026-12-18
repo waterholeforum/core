@@ -38,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Offer to clear filters when a filtered feed has no matching posts
 - Show related posts below a post's comments, enabled per channel
 - Add a `footer` list to the `PostPage` extender for content below the composer
+- Choose whether a reaction set allows more than one reaction per user
 
 ### Changed
 
@@ -54,6 +55,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix license checks ignoring the license server's `Retry-After` header
 - Hide the empty reactions bar from users who can't react
 - Stop sending notifications about content the recipient can no longer view
+- Fix users being able to add the same reaction more than once
 
 ## [0.7.4] - 2026-12-09
 

@@ -62,22 +62,18 @@ class ActionsController extends Controller
         $models = $this->getModels($request);
         $action = $this->getAction($models, $request);
         $params = $request->only(['actionable', 'action_class', 'return', 'context', 'id']);
+        $confirmationUrl = $action->shouldConfirm($models)
+            ? route('waterhole.actions.create', $params)
+            : null;
 
-        // If the action requires confirmation, but it has not been confirmed
-        // by pressing the submit button in the confirmation view, then we
-        // will redirect the user back to the confirmation view with all the
-        // same input.
-        if ($action->shouldConfirm($models) && !$request->has('confirmed')) {
-            return redirect()->route('waterhole.actions.create', $params)->withInput();
+        if ($confirmationUrl && !$request->has('confirmed')) {
+            return redirect($confirmationUrl)->withInput();
         }
 
-        // Attempt to run the action. If we catch a validation exception, we
-        // will redirect the user back to the confirmation view with all the
-        // same input, and the confirmation view can render the errors.
         try {
             $response = $action->run($models);
         } catch (ValidationException $exception) {
-            throw $exception->redirectTo(route('waterhole.actions.create', $params));
+            throw $confirmationUrl ? $exception->redirectTo($confirmationUrl) : $exception;
         }
 
         // If the client supports Turbo Streams, we will return streams for

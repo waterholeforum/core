@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Waterhole\Notifications;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Mail\Mailable;
@@ -28,7 +28,7 @@ use Waterhole\Models\User;
  * To define a new Waterhole Notification type, extend this class and implement
  * the methods to describe your notification content.
  */
-abstract class Notification extends BaseNotification implements ShouldQueue
+abstract class Notification extends BaseNotification implements ShouldQueueAfterCommit
 {
     use Queueable;
 
