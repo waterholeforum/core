@@ -8,6 +8,25 @@ use Waterhole\Models\User;
 uses(RefreshDatabase::class);
 
 describe('profile preferences', function () {
+    test('saves a website and links to it on the profile', function () {
+        $user = User::factory()->create();
+        $website = 'https://example.com/about';
+
+        $this->actingAs($user)->post(route('waterhole.preferences.profile'), [
+            'show_online' => 1,
+            'website' => $website,
+        ])->assertSessionHasNoErrors();
+
+        $this->get(route('waterhole.user.posts', $user))->assertSeeHtml('href="' . $website . '"');
+    });
+
+    test('rejects non-HTTP website URLs', function (string $website) {
+        $this->actingAs(User::factory()->create())->post(route('waterhole.preferences.profile'), [
+            'show_online' => 1,
+            'website' => $website,
+        ])->assertSessionHasErrors('website');
+    })->with(['javascript://example.com', 'ftp://example.com']);
+
     test('rejects avatar uploads larger than configured max upload size', function () {
         config(['waterhole.uploads.max_upload_size' => 1]);
 

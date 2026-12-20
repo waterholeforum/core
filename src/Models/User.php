@@ -20,6 +20,7 @@ use Illuminate\Database\Query\Expression;
 use Illuminate\Foundation\Auth\Access\Authorizable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Notification as NotificationFacade;
+use Illuminate\Support\Str;
 use Intervention\Image\Encoders\WebpEncoder;
 use Intervention\Image\Image;
 use Laravel\Sanctum\HasApiTokens;
@@ -327,6 +328,13 @@ class User extends Model implements
         return Attribute::make(get: fn() => route('waterhole.cp.users.edit', [
             'user' => $this,
         ]))->shouldCache();
+    }
+
+    protected function website(): Attribute
+    {
+        return Attribute::get(fn(?string $value) => Str::isUrl($value, ['http', 'https'])
+            ? $value
+            : null);
     }
 
     protected function avatarUrl(): Attribute

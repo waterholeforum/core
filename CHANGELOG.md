@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Restrict profile website links to HTTP and HTTPS to prevent cross-site scripting
+
 ## [0.7.4] - 2026-12-09
 
 ### Security
