@@ -24,6 +24,15 @@ describe('user profile', function () {
 
         $this->get(route('waterhole.user.posts', $user))->assertOk()->assertSeeText($user->name);
     });
+
+    test('omits previously saved non-HTTP website links', function () {
+        $user = User::factory()->create(['website' => 'javascript://example.com']);
+
+        $this
+            ->get(route('waterhole.user.posts', $user))
+            ->assertOk()
+            ->assertDontSeeHtml('href="javascript://example.com"');
+    });
 });
 
 describe('suspension', function () {

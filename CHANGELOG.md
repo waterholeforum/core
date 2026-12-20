@@ -60,6 +60,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix users being able to add the same reaction more than once
 - Fix moved posts showing their old channel until the page is reloaded
 
+## [0.7.5] - 2026-12-20
+
+### Security
+
+- Restrict profile website links to HTTP and HTTPS to prevent cross-site scripting
+
 ## [0.7.4] - 2026-12-09
 
 ### Security
@@ -606,7 +612,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Initial release.
 
-[Unreleased]: https://github.com/waterholeforum/core/compare/v0.7.4...HEAD
+[Unreleased]: https://github.com/waterholeforum/core/compare/v0.7.5...HEAD
+[0.7.5]: https://github.com/waterholeforum/core/compare/v0.7.4...v0.7.5
 [0.7.4]: https://github.com/waterholeforum/core/compare/v0.7.3...v0.7.4
 [0.7.3]: https://github.com/waterholeforum/core/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/waterholeforum/core/compare/v0.7.1...v0.7.2

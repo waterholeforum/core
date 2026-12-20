@@ -32,7 +32,9 @@ class UserWebsite extends Field
 
     public function validating(Validator $validator): void
     {
-        $validator->addRules(['website' => ['nullable', 'string', 'max:100']]);
+        $validator->addRules([
+            'website' => ['nullable', 'string', 'max:100', 'url:http,https'],
+        ]);
     }
 
     public function saving(FormRequest $request): void
