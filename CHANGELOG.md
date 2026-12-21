@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.6] - 2026-12-21
+
 ### Security
 
 - Only allow internal URLs in `return` parameters to prevent cross-site scripting on the action confirmation page and open redirects after actions, post edits, login, and registration
@@ -563,7 +565,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Initial release.
 
-[Unreleased]: https://github.com/waterholeforum/core/compare/v0.7.5...HEAD
+[Unreleased]: https://github.com/waterholeforum/core/compare/v0.7.6...HEAD
+[0.7.6]: https://github.com/waterholeforum/core/compare/v0.7.5...v0.7.6
 [0.7.5]: https://github.com/waterholeforum/core/compare/v0.7.4...v0.7.5
 [0.7.4]: https://github.com/waterholeforum/core/compare/v0.7.3...v0.7.4
 [0.7.3]: https://github.com/waterholeforum/core/compare/v0.7.2...v0.7.3
