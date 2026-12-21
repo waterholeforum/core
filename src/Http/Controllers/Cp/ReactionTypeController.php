@@ -8,7 +8,7 @@ use Waterhole\Http\Controllers\Controller;
 use Waterhole\Models\ReactionSet;
 use Waterhole\Models\ReactionType;
 
-use function Waterhole\internal_url;
+use function Waterhole\return_url;
 
 /**
  * Controller for CP reaction type management.
@@ -47,10 +47,7 @@ class ReactionTypeController extends Controller
     {
         $this->form($reactionType)->submit($request);
 
-        return redirect(internal_url(
-            $request->input('return'),
-            $reactionType->reactionSet->edit_url,
-        ))
+        return redirect(return_url($reactionType->reactionSet->edit_url))
             ->with('success', __('waterhole::cp.reaction-type-saved-message'));
     }
 

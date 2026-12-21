@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Only allow internal URLs in `return` parameters to prevent cross-site scripting on the action confirmation page and open redirects after actions, post edits, login, and registration
+
 ## [0.7.5] - 2026-12-20
 
 ### Security

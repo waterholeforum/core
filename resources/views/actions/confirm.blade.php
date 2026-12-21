@@ -24,7 +24,7 @@
                     <input
                         type="hidden"
                         name="return"
-                        value="{{ old('return', request('return', url()->previous())) }}"
+                        value="{{ $returnUrl }}"
                     />
 
                     @foreach ($models as $model)
@@ -52,7 +52,7 @@
 
                         <div class="row gap-xs wrap justify-end">
                             <a
-                                href="{{ old('return', request('return', url()->previous())) }}"
+                                href="{{ $returnUrl }}"
                                 class="btn"
                                 data-action="modal#hide"
                                 data-shortcut-trigger="navigation.close"

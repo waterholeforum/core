@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use Waterhole\Forms\TaxonomyForm;
 use Waterhole\Models\Taxonomy;
 
-use function Waterhole\internal_url;
+use function Waterhole\return_url;
 
 class TaxonomyController
 {
@@ -42,10 +42,7 @@ class TaxonomyController
     {
         $this->form($taxonomy)->submit($request);
 
-        return redirect(internal_url(
-            $request->input('return'),
-            route('waterhole.cp.taxonomies.index'),
-        ))
+        return redirect(return_url(route('waterhole.cp.taxonomies.index')))
             ->with('success', __('waterhole::cp.taxonomy-saved-message'));
     }
 

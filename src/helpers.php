@@ -121,16 +121,39 @@ function return_field(?string $default = null): string
     return '';
 }
 
-function internal_url(?string $url, ?string $default = null): ?string
+/**
+ * Get the internal URL in the `return` input, falling back to the default,
+ * then the previous URL, then the home page.
+ */
+function return_url(?string $default = null): string
 {
-    $default = is_internal_url($default) ? $default : null;
+    if ($return = internal_url(request('return'), $default)) {
+        return $return;
+    }
 
-    return is_internal_url($url) ? $url : $default;
+    $home = route('waterhole.home');
+
+    return internal_url(url()->previous($home)) ?? $home;
+}
+
+function internal_url(mixed $url, ?string $default = null): ?string
+{
+    if (is_string($url) && is_internal_url($url)) {
+        return $url;
+    }
+
+    return is_internal_url($default) ? $default : null;
 }
 
 function is_internal_url(?string $url): bool
 {
     if (!$url) {
+        return false;
+    }
+
+    // Browsers treat backslashes as slashes and drop tabs and newlines, so
+    // values like "/\evil.test" would otherwise pass as paths.
+    if (preg_match('/[\\\\\x00-\x20\x7f]/', $url)) {
         return false;
     }
 

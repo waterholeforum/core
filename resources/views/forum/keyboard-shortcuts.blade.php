@@ -6,7 +6,7 @@
         >
             <x-slot name="header">
                 <a
-                    href="{{ Waterhole\internal_url(old('return', request('return')), route('waterhole.home')) }}"
+                    href="{{ Waterhole\return_url() }}"
                     class="btn btn--transparent btn--icon -m-xs push-end"
                     aria-label="{{ __('waterhole::system.close-button') }}"
                     data-action="click->modal#hide"

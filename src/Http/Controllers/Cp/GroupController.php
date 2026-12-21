@@ -7,7 +7,7 @@ use Waterhole\Forms\GroupForm;
 use Waterhole\Http\Controllers\Controller;
 use Waterhole\Models\Group;
 
-use function Waterhole\internal_url;
+use function Waterhole\return_url;
 
 /**
  * Controller for CP group management (list, create, and update).
@@ -34,10 +34,7 @@ class GroupController extends Controller
     {
         $this->form(new Group())->submit($request);
 
-        return redirect(internal_url(
-            $request->input('return'),
-            route('waterhole.cp.groups.index'),
-        ));
+        return redirect(return_url(route('waterhole.cp.groups.index')));
     }
 
     public function edit(Group $group)
@@ -51,10 +48,7 @@ class GroupController extends Controller
     {
         $this->form($group)->submit($request);
 
-        return redirect(internal_url(
-            $request->input('return'),
-            route('waterhole.cp.groups.index'),
-        ));
+        return redirect(return_url(route('waterhole.cp.groups.index')));
     }
 
     private function form(Group $group)

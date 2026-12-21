@@ -7,7 +7,7 @@ use Waterhole\Forms\PageForm;
 use Waterhole\Http\Controllers\Controller;
 use Waterhole\Models\Page;
 
-use function Waterhole\internal_url;
+use function Waterhole\return_url;
 
 /**
  * Controller for CP page management (create and update).
@@ -27,7 +27,7 @@ class PageController extends Controller
     {
         $this->form(new Page())->submit($request);
 
-        return redirect(internal_url($request->input('return'), route('waterhole.cp.structure')));
+        return redirect(return_url(route('waterhole.cp.structure')));
     }
 
     public function edit(Page $page)
@@ -41,7 +41,7 @@ class PageController extends Controller
     {
         $this->form($page)->submit($request);
 
-        return redirect(internal_url($request->input('return'), route('waterhole.cp.structure')));
+        return redirect(return_url(route('waterhole.cp.structure')));
     }
 
     private function form(Page $page)

@@ -7,7 +7,7 @@ use Waterhole\Forms\ChannelForm;
 use Waterhole\Http\Controllers\Controller;
 use Waterhole\Models\Channel;
 
-use function Waterhole\internal_url;
+use function Waterhole\return_url;
 
 /**
  * Controller for CP channel management (create and update).
@@ -27,7 +27,7 @@ class ChannelController extends Controller
     {
         $this->form(new Channel())->submit($request);
 
-        return redirect(internal_url($request->input('return'), route('waterhole.cp.structure')));
+        return redirect(return_url(route('waterhole.cp.structure')));
     }
 
     public function edit(Channel $channel)
@@ -41,7 +41,7 @@ class ChannelController extends Controller
     {
         $this->form($channel)->submit($request);
 
-        return redirect(internal_url($request->input('return'), route('waterhole.cp.structure')));
+        return redirect(return_url(route('waterhole.cp.structure')));
     }
 
     private function form(Channel $channel)
