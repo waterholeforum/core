@@ -1,5 +1,5 @@
 <a
-    href="{{ Waterhole\internal_url(old('return', request('return')), $default) }}"
+    href="{{ $url }}"
     {{ $attributes->merge(['data-action' => 'modal#hide', 'data-shortcut-trigger' => 'navigation.close']) }}
 >
     {{ __('waterhole::system.cancel-button') }}

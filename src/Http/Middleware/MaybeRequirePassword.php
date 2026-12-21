@@ -8,7 +8,7 @@ use Closure;
 use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Http\Request;
 
-use function Waterhole\internal_url;
+use function Waterhole\return_url;
 
 /**
  * Middleware to require password confirmation, but only if the user's account
@@ -32,12 +32,9 @@ class MaybeRequirePassword
             return $response;
         }
 
-        $intended = redirect()->getIntendedUrl();
-        $return = internal_url($request->query('return'), url()->previous());
-
-        if ($intended && $return) {
+        if ($intended = redirect()->getIntendedUrl()) {
             redirect()->setIntendedUrl(url()->query($intended, [
-                'return' => $return,
+                'return' => return_url(),
             ]));
         }
 

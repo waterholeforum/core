@@ -9,7 +9,7 @@ use Waterhole\Forms\ReactionSetForm;
 use Waterhole\Http\Controllers\Controller;
 use Waterhole\Models\ReactionSet;
 
-use function Waterhole\internal_url;
+use function Waterhole\return_url;
 
 /**
  * Controller for CP reaction set management.
@@ -48,10 +48,7 @@ class ReactionSetController extends Controller
     {
         $this->form($reactionSet)->submit($request);
 
-        return redirect(internal_url(
-            $request->input('return'),
-            route('waterhole.cp.reaction-sets.index'),
-        ))
+        return redirect(return_url(route('waterhole.cp.reaction-sets.index')))
             ->with('success', __('waterhole::cp.reaction-set-saved-message'));
     }
 

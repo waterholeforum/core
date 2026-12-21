@@ -12,7 +12,7 @@ use Waterhole\Models\Taxonomy;
 use Waterhole\View\Components\Cp\TagRow;
 use Waterhole\View\TurboStream;
 
-use function Waterhole\internal_url;
+use function Waterhole\return_url;
 
 class TagController
 {
@@ -55,7 +55,7 @@ class TagController
             return TurboResponseFactory::makeStream(TurboStream::replace(new TagRow($tag)));
         }
 
-        return redirect(internal_url($request->input('return'), $taxonomy->edit_url))
+        return redirect(return_url($taxonomy->edit_url))
             ->with('success', __('waterhole::cp.tag-saved-message'));
     }
 

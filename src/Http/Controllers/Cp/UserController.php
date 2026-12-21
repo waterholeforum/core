@@ -9,8 +9,8 @@ use Waterhole\Forms\UserForm;
 use Waterhole\Http\Controllers\Controller;
 use Waterhole\Models\User;
 
-use function Waterhole\internal_url;
 use function Waterhole\like_sql;
+use function Waterhole\return_url;
 
 /**
  * Controller for CP user management.
@@ -93,10 +93,7 @@ class UserController extends Controller
     {
         $this->form(new User())->submit($request);
 
-        return redirect(internal_url(
-            $request->input('return'),
-            route('waterhole.cp.users.index', ['sort' => 'created_at']),
-        ))
+        return redirect(return_url(route('waterhole.cp.users.index', ['sort' => 'created_at'])))
             ->with('success', __('waterhole::cp.user-created-message'));
     }
 
@@ -111,7 +108,7 @@ class UserController extends Controller
     {
         $this->form($user)->submit($request);
 
-        return redirect(internal_url($request->input('return'), route('waterhole.cp.users.index')))
+        return redirect(return_url(route('waterhole.cp.users.index')))
             ->with('success', __('waterhole::cp.user-saved-message'));
     }
 

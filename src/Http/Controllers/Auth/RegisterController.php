@@ -15,6 +15,8 @@ use Waterhole\Http\Controllers\Controller;
 use Waterhole\Models\Group;
 use Waterhole\Models\User;
 
+use function Waterhole\return_url;
+
 class RegisterController extends Controller
 {
     public function __construct()
@@ -22,12 +24,10 @@ class RegisterController extends Controller
         $this->middleware('waterhole.guest');
     }
 
-    public function showRegistrationForm(Request $request, Providers $providers)
+    public function showRegistrationForm(Providers $providers)
     {
-        // Copy any URL passed in the `return` query parameter into the session
-        // so that after the registration is complete we can redirect back to it.
         if (!redirect()->getIntendedUrl()) {
-            redirect()->setIntendedUrl($request->query('return', url()->previous()));
+            redirect()->setIntendedUrl(return_url());
         }
 
         $form = $this->form(new User());

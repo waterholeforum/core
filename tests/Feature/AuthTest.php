@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Routing\RouteCollection;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 use Laravel\Socialite\Facades\Socialite;
@@ -13,6 +15,7 @@ use Waterhole\Database\Seeders\GroupsSeeder;
 use Waterhole\Models\User;
 use Waterhole\Notifications\ResetPassword;
 use Waterhole\Notifications\VerifyEmail;
+use Waterhole\Providers\RouteServiceProvider;
 
 uses(RefreshDatabase::class);
 
@@ -70,6 +73,27 @@ describe('login', function () {
 
         $this->assertAuthenticatedAs($user);
     });
+
+    test('only returns to internal URLs after login', function ($return, $expected) {
+        config(['waterhole.forum.path' => 'forum']);
+        Route::setRoutes(new RouteCollection());
+        app()->register(RouteServiceProvider::class, true);
+
+        $user = User::factory()->create(['password' => bcrypt('Password123!')]);
+        session()->flashInput(['return' => '/previous']);
+
+        $this->get(route('waterhole.login', ['return' => $return]))->assertOk();
+
+        $this->post(URL::route('waterhole.login'), [
+            'email' => $user->email,
+            'password' => 'Password123!',
+        ])->assertRedirect($expected);
+    })->with([
+        'current destination' => ['/current', '/current'],
+        'no destination' => [null, '/forum'],
+        'external URL' => ['https://evil.test', '/forum'],
+        'array' => [['/current'], '/forum'],
+    ]);
 
     test('rejects invalid credentials', function () {
         $user = User::factory()->create(['password' => bcrypt('Password123!')]);

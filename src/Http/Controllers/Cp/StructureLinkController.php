@@ -10,7 +10,7 @@ use Waterhole\Http\Controllers\Controller;
 use Waterhole\Http\Controllers\Cp\Concerns\CreatesStructureChildren;
 use Waterhole\Models\StructureLink;
 
-use function Waterhole\internal_url;
+use function Waterhole\return_url;
 
 /**
  * Controller for CP structure link management (create and update).
@@ -34,7 +34,7 @@ class StructureLinkController extends Controller
         $this->form($link = new StructureLink())->submit($request);
         $this->appendToStructureParent($link->structure, $parent);
 
-        return redirect(internal_url($request->input('return'), route('waterhole.cp.structure')));
+        return redirect(return_url(route('waterhole.cp.structure')));
     }
 
     public function edit(StructureLink $link)
@@ -48,7 +48,7 @@ class StructureLinkController extends Controller
     {
         $this->form($link)->submit($request);
 
-        return redirect(internal_url($request->input('return'), route('waterhole.cp.structure')));
+        return redirect(return_url(route('waterhole.cp.structure')));
     }
 
     private function form(StructureLink $link)

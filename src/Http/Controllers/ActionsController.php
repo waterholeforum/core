@@ -14,6 +14,8 @@ use Waterhole\Models\Model;
 use Waterhole\View\Components\Alert;
 use Waterhole\View\TurboStream;
 
+use function Waterhole\return_url;
+
 /**
  * Controller for endpoints related to the Actions system.
  */
@@ -51,6 +53,7 @@ class ActionsController extends Controller
             'action' => $action,
             'actionable' => $request->input('actionable'),
             'models' => $models,
+            'returnUrl' => return_url(),
         ]);
     }
 
@@ -101,7 +104,7 @@ class ActionsController extends Controller
             return $response;
         }
 
-        return redirect($request->get('return', url()->previous()));
+        return redirect(return_url());
     }
 
     /**

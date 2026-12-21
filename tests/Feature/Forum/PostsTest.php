@@ -485,6 +485,19 @@ describe('edit post', function () {
         ]);
     });
 
+    test('only returns to internal URLs after update', function () {
+        $user = User::factory()->create();
+        $post = Post::factory()->for(Channel::factory()->public())->create([
+            'user_id' => $user->id,
+        ]);
+
+        $this->actingAs($user)->patch(route('waterhole.posts.update', $post), [
+            'title' => 'Updated title',
+            'body' => 'Updated body',
+            'return' => 'https://evil.test',
+        ])->assertRedirect($post->fresh()->url);
+    });
+
     test('denies post edit after time limit for non-moderators', function () {
         config(['waterhole.forum.edit_time_limit' => 10]);
 
@@ -550,6 +563,36 @@ describe('delete post', function () {
 
         expect($post->fresh()->trashed())->toBeTrue();
     });
+
+    test('delete confirmation only returns to internal URLs', function (string $return) {
+        $channel = Channel::factory()->public()->create();
+        $moderator = User::factory()->admin()->create();
+        $post = Post::factory()->for($channel)->create();
+
+        $params = [
+            'actionable' => Post::class,
+            'id' => $post->id,
+            'action_class' => TrashPost::class,
+            'return' => $return,
+        ];
+
+        $this
+            ->actingAs($moderator)
+            ->from($channel->url)
+            ->get(route('waterhole.actions.create', $params))
+            ->assertOk()
+            ->assertDontSee($return, false);
+
+        $this->post(
+            route('waterhole.actions.store'),
+            $params + ['confirmed' => true],
+        )->assertRedirect($channel->url);
+    })->with([
+        'script' => 'javascript:alert(1)',
+        'external' => 'https://evil.test',
+        'backslash' => '/\\evil.test',
+        'tab' => "/\t/evil.test",
+    ]);
 
     test('deleted post hidden from feeds', function () {
         $channel = Channel::factory()->public()->create();

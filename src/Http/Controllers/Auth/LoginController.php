@@ -13,6 +13,8 @@ use Illuminate\Validation\ValidationException;
 use Waterhole\Auth\Providers;
 use Waterhole\Http\Controllers\Controller;
 
+use function Waterhole\return_url;
+
 class LoginController extends Controller
 {
     public function __construct()
@@ -20,12 +22,10 @@ class LoginController extends Controller
         $this->middleware('waterhole.guest');
     }
 
-    public function showLoginForm(Request $request, Providers $providers)
+    public function showLoginForm(Providers $providers)
     {
         if (!redirect()->getIntendedUrl()) {
-            // Copy any URL passed in the `return` query parameter into the session
-            // so that after the login is complete we can redirect back to it.
-            redirect()->setIntendedUrl($request->query('return', url()->previous()));
+            redirect()->setIntendedUrl(return_url());
         }
 
         if (!config('waterhole.auth.password_enabled', true) && ($provider = $providers->sole())) {

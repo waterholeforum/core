@@ -10,6 +10,8 @@ use Illuminate\View\View;
 use Waterhole\Models\Model;
 use Waterhole\Models\User;
 
+use function Waterhole\return_url;
+
 /**
  * @extends Action<User>
  */
@@ -67,7 +69,7 @@ class DeleteUser extends Action
 
         // If the action was initiated from the user's page, we can't send the
         // user back there. Instead, send them to the forum index.
-        if (str_starts_with((string) request('return'), $models[0]->url)) {
+        if (str_starts_with(return_url(), $models[0]->url)) {
             return redirect('/');
         }
     }

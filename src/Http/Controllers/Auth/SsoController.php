@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Waterhole\Http\Controllers\Auth;
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Laravel\Socialite\Facades\Socialite;
 use Waterhole\Auth\Providers;
@@ -12,6 +11,8 @@ use Waterhole\Auth\SsoPayload;
 use Waterhole\Models\AuthProvider;
 use Waterhole\Models\User;
 use Waterhole\Sso\PendingUser;
+
+use function Waterhole\return_url;
 
 class SsoController
 {
@@ -22,7 +23,7 @@ class SsoController
         return Socialite::driver($provider)->redirect();
     }
 
-    public function callback(Providers $providers, Request $request, string $provider)
+    public function callback(Providers $providers, string $provider)
     {
         abort_unless($providers->has($provider), 400);
 
@@ -66,7 +67,7 @@ class SsoController
         }
 
         if (!redirect()->getIntendedUrl()) {
-            redirect()->setIntendedUrl($request->query('return', url()->previous()));
+            redirect()->setIntendedUrl(return_url());
         }
 
         return redirect()->route('waterhole.register.payload', compact('payload'));

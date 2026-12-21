@@ -16,6 +16,8 @@ use Waterhole\Models\Comment;
 use Waterhole\Models\Post;
 use Waterhole\Models\ReactionType;
 
+use function Waterhole\return_url;
+
 /**
  * Controller for a post (post page, create, and update).
  *
@@ -188,7 +190,7 @@ class PostController extends Controller
 
         (new PostForm($post))->submit($request);
 
-        return redirect($request->input('return', $post->url));
+        return redirect(return_url($post->url));
     }
 
     public function reactions(Post $post, ReactionType $reactionType)

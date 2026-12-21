@@ -9,7 +9,7 @@ use Waterhole\Http\Controllers\Controller;
 use Waterhole\Http\Controllers\Cp\Concerns\CreatesStructureChildren;
 use Waterhole\Models\StructureHeading;
 
-use function Waterhole\internal_url;
+use function Waterhole\return_url;
 
 /**
  * Controller for CP structure heading management (create and update).
@@ -31,7 +31,7 @@ class StructureHeadingController extends Controller
         $heading = StructureHeading::create($request->validate(StructureHeading::rules()));
         $this->appendToStructureParent($heading->structure, $parent);
 
-        return redirect(internal_url($request->input('return'), route('waterhole.cp.structure')));
+        return redirect(return_url(route('waterhole.cp.structure')));
     }
 
     public function edit(StructureHeading $heading)
@@ -43,6 +43,6 @@ class StructureHeadingController extends Controller
     {
         $heading->update($request->validate(StructureHeading::rules($heading)));
 
-        return redirect(internal_url($request->input('return'), route('waterhole.cp.structure')));
+        return redirect(return_url(route('waterhole.cp.structure')));
     }
 }
